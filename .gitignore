@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 *.log
+figures_src/*.aux
+figures_src/*.log
+figures_src/*.pdf

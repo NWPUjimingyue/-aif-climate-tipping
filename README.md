@@ -6,15 +6,19 @@ Code and data for the Letter
 
 A buyer proposes carbon-trading contracts to a host whose abatement cost is private, while a finite carbon budget shrinks toward an irreversible tipping point. Near a confounding contract, which every cost type accepts with the same probability, the belief of an active-inference buyer follows a random multiplicative map with multiplier 1 + K(a - p_c), where K is the epistemic loop gain. The expected information gain of active inference equals the ensemble growth of the information of the buyer, whereas learning follows its time-average growth, twice the Lyapunov exponent of this map. Below a universal gain the two have opposite signs, and ignorance becomes an attractor. The loop gain obeys the Curie-Weiss law K = K_inf T_s/(T_s - T) in the epistemic temperature T = 1/lambda. An ergodic epistemic value, the expected growth of the logarithm of the information, removes the attractor at every precision (`ergodic.py`). The repository reproduces every figure and table of the Letter and its Supplemental Material, tests the universality of the normal form on several acceptance models and on a posted-price allowance sale, and `paper_numbers.py` prints the main quoted theoretical values and simulation results.
 
+## Interactive explorer
+
+https://nwpujimingyue.github.io/-aif-climate-tipping/ runs the model of the Letter in the browser: belief paths of the standard and ergodic buyers, the ensemble and time-average growth of information, the expected free energy of both buyers, the universal phase diagram, survival in the carbon budget, and the stored climate calibration. The page is `docs/index.html`, a single file that GitHub Pages serves from the `main` branch, folder `/docs`. Its source is in `web/`: `web/src/model.js` holds the model, the three policies and the simulation, `web/src/page.html` the page, `python3 web/make_climate.py` writes the climate data `web/src/climate.json` from `data/`, and `python3 web/build.py` writes `docs/index.html`. `node web/test/check_model.js $PWD/web/src/model.js` checks the browser model against the numbers of the Letter.
 
 ## Archive and citation
 
-Version 1.3.2 of this code is the GitHub release [v1.3.2](https://github.com/NWPUjimingyue/-aif-climate-tipping/releases/tag/v1.3.2) of https://github.com/NWPUjimingyue/-aif-climate-tipping. Please cite it together with the Letter; `CITATION.cff` holds the metadata, and GitHub shows it under "Cite this repository".
+Version 1.4.0 of this code is the GitHub release [v1.4.0](https://github.com/NWPUjimingyue/-aif-climate-tipping/releases/tag/v1.4.0) of https://github.com/NWPUjimingyue/-aif-climate-tipping. Please cite it together with the Letter; `CITATION.cff` holds the metadata, and GitHub shows it under "Cite this repository".
 
 A DOI can be added through Zenodo: log in to zenodo.org with the GitHub account, switch this repository on under *GitHub* in the account menu, and publish a new release. Zenodo then archives the release, reads `.zenodo.json` for title, authors, licence and keywords, and assigns a DOI.
 
 ## Changes
 
+- 1.4.0: figures redrawn: `make_figures.py` sets all text with LaTeX in Computer Modern, the typeface of the Letter, draws simulations as symbols and theory as lines with one colour per kind of buyer, and gives font subsets fixed names so that reruns stay byte-identical; Fig. 1(a) is a TikZ drawing (`figures_src/`), and `brain.py` is removed. Interactive explorer added (`docs/`, `web/`). Data and simulations are unchanged.
 - 1.3.2: stored data replaced by the output of a complete rerun of `reproduce_all.sh` (bit-identical except for the earlier separately recomputed lambda = 1.4 entries, which change within sampling error and change no quoted number); figure PDFs without time stamps; corrected standard errors of the learning exponents (`exp_universal.fit_nu`; the slopes are unchanged, Table S3 and Fig. 3(b) updated, `python3 exp_universal.py refit` recomputes them from the stored data); Fig. 2(b) arrows drawn from the computed gains; failures of background jobs now stop `reproduce_all.sh`, which also runs `exp_phase.py`; stale cross-references in comments corrected.
 - 1.3.1: first public release.
 
@@ -26,7 +30,7 @@ Python 3.10 or newer with the packages in `requirements.txt`:
 pip install -r requirements.txt
 ```
 
-The code was run with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11. No LaTeX installation is needed for the figures.
+The code was run with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11. The figures set their text with LaTeX, so `make_figures.py` needs `pdflatex` with TikZ and the `cm-super` fonts (TeX Live: `texlive-latex-extra`, `texlive-pictures`, `cm-super`). The simulations need no LaTeX.
 
 ## Quick start
 
@@ -48,7 +52,7 @@ Notes on reproduction:
 
 - Every script fixes its random seed. The files in `data/` are the output of `reproduce_all.sh` with the released scripts: a complete rerun from an empty `data/` folder in a fresh environment (Python 3.13, NumPy 2.5.4, SciPy 1.18.1, Matplotlib 3.11.2) reproduces every file bit for bit, and `make_figures.py` then reproduces the figures of the Letter.
 - At finite policy precision the pragmatic buyer (no epistemic value) uses lambda = 20 in the policy posterior, so its effective precision is 20 gamma (`exp_gamma.py`).
-- The learning exponents of Fig. 3(b) and Table S3 are weighted least-squares fits over 1e-4 <= |delta ell_0| <= 1e-2 with 6e4 runs per point (`exp_universal.py`); `paper_numbers.py` also prints an unweighted fit for the logit host over 1e-6 <= |ell_0| <= 1e-1 from `fig2b.npz`.
+- The learning exponents of Fig. 3(b) and Table S3 are weighted least-squares fits over 1e-4 <= |delta ell_0| <= 1e-2 with 6e4 runs per point (`exp_universal.py`); runs below |delta ell| = 1e-13 count as trapped, which raises the fitted exponent of the probit host by 0.010 (lambda = 128) and 0.005 (lambda = 512) and that of every other model by at most 0.002; `paper_numbers.py` also prints an unweighted fit for the logit host over 1e-6 <= |ell_0| <= 1e-1 from `fig2b.npz`.
 - `exp_heat.py` takes two arguments, the part index and the number of parts; `reproduce_all.sh` runs both parts in parallel.
 
 ## Contents
@@ -78,8 +82,10 @@ Notes on reproduction:
 | `ergodic.py` | ergodic epistemic value and its tabulated policies, with and without abatement depth | Fig. 2(a), Fig. 4, Sec. S5 |
 | `exp_ergodic.py` | information of standard and ergodic buyers (`fan`), survival versus allowance (`surv_b`) and versus precision (`surv_lam`), learning times (`tlearn`) | Figs. 2(a), 4(a), 4(b), Table S2 |
 | `exp_calib_ergodic.py` | calibration for the ergodic buyer | Fig. 4(c), Table S6 |
-| `make_figures.py` | Figs. 1 to 4 from the data files, drawn to the APS figure guidelines (one column, 8.6 cm; lettering of at least 2 mm) | Figs. 1 to 4 |
-| `brain.py` | vector brain glyph of the active-inference buyer in Fig. 1(a), with gyri from a fixed-seed labyrinth pattern | Fig. 1(a) |
+| `make_figures.py` | Figs. 1 to 4 from the data files, drawn to the APS figure guidelines (one column, 8.6 cm; 9.5 pt Computer Modern set by LaTeX; lettering of at least 2 mm); simulations as symbols, theory as lines, one colour per kind of buyer | Figs. 1 to 4 |
+| `figures_src/fig1a.tex` | factor graph of one round, drawn with TikZ | Fig. 1(a) |
+| `figures_src/fig1.tex` | joins the TikZ panel (a) and the panels (b), (c) of `make_figures.py` into `figures/fig1.pdf` | Fig. 1 |
+| `web/` | source of the interactive explorer: model and simulation in JavaScript, page, climate data, build script, and a check against the Letter | `docs/index.html` |
 | `paper_numbers.py` | the main numbers quoted in the text, recomputed | text, Tables S2 to S6 |
 
 ## Notation in the code

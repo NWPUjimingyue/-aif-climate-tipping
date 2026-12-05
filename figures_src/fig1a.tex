@@ -1,0 +1,82 @@
+% Fig. 1(a): factor graph of one round, drawn with TikZ (compile with pdflatex).
+% One PRL column wide (8.6 cm); 9.5 pt Computer Modern, as in the data panels.
+\pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=-1   % no time stamp: reruns give byte-identical PDFs
+\documentclass[border=0pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{loopc}{HTML}{08519C}
+\definecolor{edgec}{HTML}{404040}
+\definecolor{boxc}{HTML}{8C8C8C}
+\definecolor{obsc}{HTML}{D9D9D9}
+\definecolor{hostc}{HTML}{A63603}
+\begin{document}
+\fontsize{9.5}{11}\selectfont
+\begin{tikzpicture}[x=1cm,y=1cm,
+    var/.style={circle,draw=black,line width=0.6pt,fill=white,minimum size=0.62cm,inner sep=0pt},
+    obs/.style={var,fill=obsc},
+    fac/.style={rectangle,draw=black,line width=0.5pt,fill=black,minimum size=0.27cm,inner sep=0pt},
+    group/.style={draw=boxc,line width=0.5pt,dash pattern=on 2.2pt off 1.4pt,rounded corners=1.5pt},
+    loop/.style={draw=loopc,line width=1.5pt},
+    edge/.style={draw=edgec,line width=0.6pt},
+    arr/.style={-{Stealth[length=4.2pt,width=3.6pt]}},
+  ]
+  % ---------------------------------------------------------------- groups
+  \draw[group] (0.03,0.02) rectangle (4.42,3.38);
+  \draw[group] (4.56,0.02) rectangle (6.38,3.38);
+  \draw[group] (6.52,0.02) rectangle (8.57,3.38);
+  \node[anchor=north west,inner sep=2pt] at (0.06,3.36) {(a)\;active-inference buyer};
+  \node[anchor=north west,inner sep=2pt] at (4.59,3.36) {host};
+  \node[anchor=north west,inner sep=2pt] at (6.55,3.36) {climate};
+  % ---------------------------------------------------------------- coordinates
+  \coordinate (P)  at (0.62,2.25);   % policy factor
+  \coordinate (L)  at (0.62,1.33);   % belief
+  \coordinate (C)  at (0.62,0.60);   % lower-left corner of the loop
+  \coordinate (X)  at (2.95,2.25);   % terms
+  \coordinate (Bf) at (2.95,0.60);   % Bayes factor
+  \coordinate (F)  at (5.10,2.25);   % acceptance factor
+  \coordinate (Th) at (5.85,2.25);   % type
+  \coordinate (A)  at (5.10,0.60);   % response
+  \coordinate (Df) at (7.55,0.60);   % emissions factor
+  \coordinate (Bt) at (7.55,1.40);   % budget
+  \coordinate (Tf) at (7.55,2.25);   % tipping factor
+  % ---------------------------------------------------------------- epistemic loop
+  \draw[loop] (L) -- (P) -- (X) -- (F) -- (A) -- (Bf) -- (C) -- (L);
+  \draw[loop,arr] (1.70,2.25) -- (1.95,2.25);
+  \draw[loop,arr] (3.95,2.25) -- (4.20,2.25);
+  \draw[loop,arr] (5.10,1.55) -- (5.10,1.30);
+  \draw[loop,arr] (4.10,0.60) -- (3.85,0.60);
+  \draw[loop,arr] (1.85,0.60) -- (1.60,0.60);
+  \draw[loop,arr] (0.62,0.92) -- (0.62,1.08);
+  \draw[loop,arr] (0.62,1.72) -- (0.62,1.90);
+  % ---------------------------------------------------------------- other edges
+  \draw[edge] (X) -- (Bf);
+  \draw[edge] (F) -- (Th);
+  \draw[edge] (A) -- (Df);
+  \draw[edge] (Df) -- (Bt);
+  \draw[edge] (Bt) -- (Tf);
+  \draw[edge,arr] (6.80,0.60) -- (7.05,0.60);
+  \draw[edge,arr] (7.55,0.90) -- (7.55,1.06);
+  \draw[edge,arr] (7.55,1.76) -- (7.55,1.94);
+  % ---------------------------------------------------------------- nodes
+  \node[fac] at (P) {};
+  \node[fac] at (Bf) {};
+  \node[fac,fill=hostc,draw=hostc] at (F) {};
+  \node[fac,fill=edgec,draw=edgec] at (Df) {};
+  \node[fac,fill=edgec,draw=edgec] at (Tf) {};
+  \node[var] at (L)  {$\ell_t$};
+  \node[var] at (X)  {$x_t$};
+  \node[var] at (Th) {$\theta$};
+  \node[obs] at (A)  {$a_t$};
+  \node[var] at (Bt) {$B_t$};
+  % ---------------------------------------------------------------- labels
+  \node[anchor=south,inner sep=2.5pt] at ($(P)+(0.62,0.13)$) {$e^{-\gamma G_w(x)}$};
+  \node[anchor=south,inner sep=2.5pt] at ($(F)+(0,0.13)$) {$p_\theta(x)$};
+  \node[anchor=north,inner sep=2.5pt] at ($(Bf)+(0,-0.13)$) {Bayes, Eq.~(2)};
+  \node[anchor=north,inner sep=2.5pt] at ($(Df)+(0,-0.13)$) {$d_t=1-\alpha a_t$};
+  \node[anchor=south,inner sep=2.5pt] at ($(Tf)+(0,0.13)$) {tips if $B_t<0$};
+  \node[anchor=west,text=loopc,inner sep=2pt] at ($(L)+(0.05,0.50)$) {$d\hat x/d\ell$};
+  \node[anchor=west,text=loopc,inner sep=2pt] at ($(F)+(0.05,-0.72)$) {$a_t-p_{\rm c}$};
+  \node[text=loopc,anchor=west] at (1.08,1.12) {loop gain $K$};
+\end{tikzpicture}
+\end{document}
