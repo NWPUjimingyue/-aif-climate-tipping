@@ -2,225 +2,327 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ignorance attractor explorer</title>
-<meta name="description" content="Interactive companion to the Letter 'Ergodicity Breaking of Active Inference in Carbon Trading before Tipping' by Mingyue Ji and Hui Xing. Every curve is computed in the browser from the model of the Letter.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<meta name="description" content="Interactive companion to the Letter 'Ergodicity Breaking of Active Inference in Carbon Trading before Tipping' by Mingyue Ji and Hui Xing: the model of the Letter and the trades of its universality tests, computed in the browser.">
+<meta name="theme-color" content="#16324f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
 <style>
-/* VOICE  work: a scientific companion with the precision of a graphics desk
-   IDEA   the figure plates of the Letter, brought to life with the same symbols and colours
-   PICTURE belief paths of the standard and the ergodic buyer, side by side, recomputed live
-   COLOUR white ground, ink #10131a, prussian blue standard buyer, vermilion ergodic buyer, grey pragmatic; night #0f1217
-   TYPE   Literata 600 for titles and figures, Literata for text, KaTeX for formulas
-   LAYOUT laptop: controls column beside the two-panel picture; phone: title, picture, controls */
-:root{color-scheme:light;--bg:#ffffff;--ink:#10131a;--mut:#5a6070;--rule:#d7dae2;--panel:#f4f5f8;--std:#0b4f8a;--stdl:#6f9fcf;--erg:#d55e00;--prag:#5f5f5f;--inf:#9a9a9a;--win:#eceef3;--trap:#e3e6ec;--acc:#0b4f8a}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1217;--ink:#e8ebf1;--mut:#9ba2b3;--rule:#2b303b;--panel:#171b23;--std:#6aaee6;--stdl:#3d6f9f;--erg:#ff8a3d;--prag:#a9a9a9;--inf:#6f6f6f;--win:#1d222c;--trap:#262c37;--acc:#6aaee6}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1217;--ink:#e8ebf1;--mut:#9ba2b3;--rule:#2b303b;--panel:#171b23;--std:#6aaee6;--stdl:#3d6f9f;--erg:#ff8a3d;--prag:#a9a9a9;--inf:#6f6f6f;--win:#1d222c;--trap:#262c37;--acc:#6aaee6}}
+@font-face{font-family:'Literata V';font-style:normal;font-weight:200 900;font-display:swap;src:url(vendor/fonts/literata-latin-opsz-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Literata V';font-style:normal;font-weight:200 900;font-display:swap;src:url(vendor/fonts/literata-greek-opsz-normal.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'Literata V';font-style:italic;font-weight:200 900;font-display:swap;src:url(vendor/fonts/literata-latin-opsz-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Literata V';font-style:italic;font-weight:200 900;font-display:swap;src:url(vendor/fonts/literata-greek-opsz-italic.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'Source Sans V';font-style:normal;font-weight:200 900;font-display:swap;src:url(vendor/fonts/source-sans-3-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Source Sans V';font-style:normal;font-weight:200 900;font-display:swap;src:url(vendor/fonts/source-sans-3-greek-wght-normal.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'Source Sans V';font-style:italic;font-weight:200 900;font-display:swap;src:url(vendor/fonts/source-sans-3-latin-wght-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Source Sans V';font-style:italic;font-weight:200 900;font-display:swap;src:url(vendor/fonts/source-sans-3-greek-wght-italic.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+/* TOKENS
+   ground #eef1f5 fog, sheet #ffffff figure plates, ink #1f2a37 slate, std #0b4f8a prussian, erg #d55e00 vermilion,
+   learning #b2182b and attractor #2166ac from the RdBu map of the phase diagram; one bold element: the phase ruler */
+:root{color-scheme:light;--ground:#eef1f5;--sheet:#ffffff;--ink:#1f2a37;--mut:#5b6676;--rule:#d3d9e1;--soft:#e4e8ee;
+  --std:#0b4f8a;--stdl:#6f9fcf;--erg:#d55e00;--prag:#5f5f5f;--inf:#9a9a9a;--learn:#b2182b;--attr:#2166ac;
+  --tl:#f5d9d8;--tf:#e3e7ed;--ta:#d6e4f2;--bar:#16324f;--barink:#eef3f9;--barmut:#a9bdd2;
+  --sans:'Source Sans V','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif;
+  --serif:'Literata V',Georgia,'Songti SC','Noto Serif CJK SC',serif;
+  --chart:'Literata V','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',Georgia,serif;--prose:var(--serif)}
+:root[data-theme=dark]{color-scheme:dark;--ground:#10161d;--sheet:#171e27;--ink:#e4e9f0;--mut:#9aa5b4;--rule:#2a3441;--soft:#1f2832;
+  --std:#6aaee6;--stdl:#3d6f9f;--erg:#ff8a3d;--prag:#a9a9a9;--inf:#6f6f6f;--learn:#e0606e;--attr:#5d9ad6;
+  --tl:#3a1f25;--tf:#252d38;--ta:#1a2c40;--bar:#0b1622;--barink:#e4e9f0;--barmut:#8ea3b9}
+:root[lang=zh]{--prose:var(--sans)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16.5px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
-h1,h2,h3{font-weight:600;letter-spacing:-.015em;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:.4em}h3{font-size:18px;margin-bottom:.3em}
-p{margin:.55em 0;max-width:68ch}a{color:var(--acc)}
-.band{padding:clamp(24px,3.6vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.rule{border-top:1px solid var(--rule)}
+html,body{margin:0;height:100%;background:var(--ground);color:var(--ink)}
+body{font:15.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--std)}
+.num{font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}
+:focus-visible{outline:2px solid var(--std);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* shell */
+.app{display:grid;height:100vh;height:100dvh;grid-template:"bar bar bar" auto "nav main side" minmax(0,1fr) "stat stat stat" 28px/208px minmax(0,1fr) 304px}
+.bar{grid-area:bar;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;gap:10px 26px;padding:10px 18px;background:var(--bar);color:var(--barink)}
+.brand{display:flex;align-items:center;gap:10px;min-width:max-content}
+.ctls{display:flex;align-items:center;justify-content:flex-start;gap:12px 26px;min-width:0}
+.brand img{width:30px;height:30px;flex:none}
+.brand b{display:block;font:600 17px/1.15 var(--serif);letter-spacing:-.005em;white-space:nowrap}
+:root[lang=zh] .brand b{font-family:var(--sans)}
+.brand span{display:block;font-size:12.5px;color:var(--barmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34ch}
+.tradebox{display:flex;align-items:center;gap:8px;flex:0 1 auto}
+.tradebox label{font-size:13px;color:var(--barmut)}
+.bar select{background:#ffffff14;border:1px solid #ffffff33;border-radius:5px;color:var(--barink);padding:5px 8px;min-height:34px;max-width:300px;cursor:pointer}
+.bar select option{color:#1f2a37;background:#fff}
+.tools{display:flex;gap:6px;flex:none}
+.tb{white-space:nowrap;background:transparent;border:1px solid #ffffff33;border-radius:5px;color:var(--barink);min-height:34px;min-width:34px;padding:2px 10px;cursor:pointer;font-size:14px}
+.tb:hover{background:#ffffff18}
+.tb svg{display:block;width:16px;height:16px;margin:auto}
+/* the phase ruler */
+.ruler{display:flex;align-items:center;gap:12px;flex:1 1 360px;max-width:640px}
+.ruler .rl{font:italic 600 18px var(--serif)}
+.rbox{position:relative;flex:1 1 auto;min-width:160px;height:40px}
+.rtrack{position:absolute;left:9px;right:9px;top:15px;height:10px;border-radius:5px;box-shadow:inset 0 0 0 1px #ffffff40}
+.rticks{position:absolute;left:9px;right:9px;top:0;bottom:0;pointer-events:none}
+.rticks i{position:absolute;top:11px;height:18px;border-left:1.5px solid var(--barink)}
+.rticks span{position:absolute;font-size:11.5px;line-height:1;transform:translateX(-50%);color:var(--barink);white-space:nowrap}
+.rticks span.up{top:0}.rticks span.dn{top:30px}
+#lam{position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+#lam::-webkit-slider-runnable-track{height:40px;background:transparent}
+#lam::-moz-range-track{height:40px;background:transparent}
+#lam::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:11px;border-radius:50%;background:#fff;border:3px solid var(--bar);box-shadow:0 0 0 1.5px #fff}
+#lam::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--bar)}
+#vLam{font:600 16px var(--sans);min-width:4.5ch;flex:none}
+.phase{font-size:13.5px;padding:3px 10px;border-radius:12px;white-space:nowrap;color:#1f2a37;flex:none}
+.phase.learning{background:#f5d9d8}.phase.fragile{background:#e3e7ed}.phase.attractor{background:#d6e4f2}.phase.undef{background:#e3e7ed}
+
+.nav{grid-area:nav;display:flex;flex-direction:column;gap:2px;padding:14px 10px;background:var(--sheet);border-right:1px solid var(--rule);overflow:auto}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;text-align:left;cursor:pointer;color:var(--ink);font-size:15px}
+.nav button svg{width:20px;height:20px;flex:none;color:var(--mut)}
+.nav button:hover{background:var(--soft)}
+.nav button[aria-current=page]{background:var(--soft);font-weight:600;box-shadow:inset 3px 0 0 var(--std)}
+.nav button[aria-current=page] svg{color:var(--std)}
+.nav .sp{flex:1}
+.nav .ls{display:none}
+.nav .kb{font-size:12px;color:var(--mut);padding:6px 10px}
+
+.main{grid-area:main;overflow:auto;padding:26px clamp(18px,3vw,40px) 40px}
+.view{max-width:1120px;margin:0 auto}
+.view[hidden]{display:none}
+.view h1{font:600 28px/1.15 var(--serif);letter-spacing:-.012em;margin:0 0 6px;text-wrap:balance}
+:root[lang=zh] .view h1,:root[lang=zh] .view h2,:root[lang=zh] .view h3{font-family:var(--sans);letter-spacing:0}
+.view h2{font:600 20px/1.2 var(--serif);margin:22px 0 6px}
+.view h3{font:600 16.5px/1.25 var(--serif);margin:18px 0 6px}
+.lead{font:17px/1.55 var(--prose);color:var(--mut);max-width:70ch;margin:0 0 18px}
+.prose{font:16.5px/1.62 var(--prose);max-width:68ch}
+.prose p{margin:.55em 0}
+.eq{margin:.6em 0;overflow-x:auto;overflow-y:hidden;font-size:16.5px}
+.plate{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:14px 14px 6px}
+.plate header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.plate h3{margin:0;font:600 16px var(--serif)}
+:root[lang=zh] .plate h3{font-family:var(--sans)}
+.big{font:600 34px/1 var(--serif);letter-spacing:-.02em}
 .fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
-svg text{font-family:Literata,Georgia,serif;font-size:13.5px;fill:var(--ink)}svg .tk{font-size:13px;fill:var(--mut)}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}.small{font-size:14px}
+svg text{font-family:var(--chart);font-size:13.5px;fill:var(--ink)}svg .tk{font-size:12.5px;fill:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--mut);margin:8px 2px 2px}
+.key i.sw{display:inline-block;width:22px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
 .std{color:var(--std)}.erg{color:var(--erg)}.prag{color:var(--prag)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cap{font-size:13.5px;color:var(--mut);max-width:80ch;margin:10px 0 0}
+input[type=range].plain{width:100%;height:28px;accent-color:var(--std);margin:2px 0 0;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctlrow{margin-top:14px;max-width:560px}
+.ctlrow label{font-size:14.5px}
+.btn{border:1px solid var(--rule);border-radius:5px;background:var(--sheet);min-height:34px;padding:4px 12px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--std)}
+.btn.on{background:var(--std);border-color:var(--std);color:var(--sheet)}
+.tw{overflow-x:auto;margin-top:18px}
+table.uni{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;background:var(--sheet);border:1px solid var(--rule)}
+.uni th,.uni td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+.uni th{font-weight:600;font-size:13px;color:var(--mut);background:var(--soft)}
+.uni th:nth-child(-n+2),.uni td:nth-child(-n+2){text-align:left}
+.uni tbody tr{cursor:pointer}.uni tbody tr:hover{background:var(--soft)}
+.uni tr.sel td{background:color-mix(in srgb,var(--std) 12%,var(--sheet))}
+.uni td.mk{width:1.5em;padding-right:0;font-size:15px}
+.bars{display:grid;gap:6px;margin-top:8px}
+.tip{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px}
+.tip .tr{position:relative;height:18px;background:var(--soft);border-radius:2px}
+.tip .tr i{position:absolute;left:0;border-radius:2px}
+.tip .tr i.a{background:var(--prag);top:0;height:8px}.tip .tr i.b{background:var(--erg);top:9px;height:8px}
+pre.cite{white-space:pre-wrap;background:var(--sheet);border:1px solid var(--rule);padding:12px;border-radius:4px;font:14px/1.5 ui-monospace,Consolas,monospace;margin:.5em 0}
+.note{background:var(--sheet);border:1px solid var(--rule);border-left:3px solid var(--mut);padding:12px 14px;border-radius:4px;max-width:70ch}
+
+.side{grid-area:side;background:var(--sheet);border-left:1px solid var(--rule);overflow:auto;padding:16px 16px 24px}
+.side h2{font:600 15px var(--sans);margin:0 0 4px}
+.side .tt{font-size:13.5px;color:var(--mut);margin:0 0 6px;line-height:1.45}
+.side label{display:block;font-size:14px;margin-top:11px}
+.side input[type=range]{width:100%;height:26px;accent-color:var(--std);margin:1px 0 0;cursor:pointer}
+.side .grp{border-top:1px solid var(--rule);margin-top:16px;padding-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips .btn{min-height:30px;padding:2px 10px;font-size:13.5px}
+dl.rd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:8px 0 0;font-size:14px}
+dl.rd dt{color:var(--mut)}dl.rd dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.sideclose{display:none}
+.stat{grid-area:stat;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 16px;font-size:12.5px;color:var(--mut);background:var(--sheet);border-top:1px solid var(--rule);white-space:nowrap;overflow:hidden}
+.stat a{color:var(--mut)}
+.paramsbtn{display:none}
+
+@media (max-width:1380px){.brand span{display:none}}
+@media (max-width:1180px){
+  .app{grid-template-columns:200px minmax(0,1fr) 0}
+  .bar{grid-template-columns:max-content max-content;justify-content:space-between}
+  .ctls{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+  .side{position:fixed;right:0;top:0;bottom:0;width:min(330px,92vw);z-index:20;transform:translateX(105%);transition:transform .18s ease;box-shadow:-8px 0 24px #0003}
+  .side.open{transform:none}
+  .paramsbtn{display:inline-block}
+  .sideclose{display:block;margin-left:auto}
+}
+@media (max-width:860px){
+  .app{grid-template:"bar" auto "main" minmax(0,1fr) "nav" auto/minmax(0,1fr)}
+  .stat{display:none}
+  .nav{flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--rule);gap:0;overflow-x:auto}
+  .nav button{flex-direction:column;gap:2px;padding:6px 2px;font-size:11px;min-width:58px;flex:1;text-align:center}
+  .nav button[aria-current=page]{box-shadow:inset 0 3px 0 var(--std)}
+  .nav .sp,.nav .kb,.nav .lf{display:none}
+  .nav .ls{display:block}
+  .bar{padding:8px 12px;gap:8px 12px;grid-template-columns:minmax(0,1fr) max-content}
+  .ctls{flex-wrap:wrap;gap:8px}
+  .brand{min-width:0}.brand b{white-space:normal;font-size:15px}
+  .tradebox{width:100%}.tradebox select{flex:1;max-width:none}
+  .ruler{width:100%;max-width:none;flex-basis:100%}
+  .two,.split{grid-template-columns:minmax(0,1fr)}
+  .main{padding:18px 14px 28px}
+  .view h1{font-size:23px}
+  .side{top:auto;left:0;right:0;width:auto;max-height:78vh;border-radius:12px 12px 0 0;transform:translateY(105%)}
+}
 </style>
 </head>
 <body>
+<div class="app">
+  <header class="bar">
+    <div class="brand"><img src="icons/icon-192.png" alt=""><div><b data-i="app">Ignorance attractor explorer</b><span data-i="sub">Companion to the Letter on ergodicity breaking of active inference in carbon trading</span></div></div>
+    <div class="ctls">
+    <div class="tradebox"><label for="trade" data-i="trade">Trade</label><select id="trade"></select></div>
+    <div class="ruler">
+      <span class="rl" aria-hidden="true">λ</span>
+      <div class="rbox"><div class="rtrack" id="rtrack"></div><div class="rticks" id="rticks"></div><input id="lam" type="range" min="0" max="1000" step="1" aria-label="Preference precision λ"></div>
+      <output id="vLam" class="num"></output>
+      <span id="phase" class="phase"></span>
+    </div>
+    </div>
+    <div class="tools">
+      <button class="tb paramsbtn" id="openSide" type="button" data-i="params">Parameters</button>
+      <button class="tb" id="install" type="button" hidden data-i="install">Install app</button>
+      <button class="tb" id="lang" type="button">中文</button>
+      <button class="tb" id="theme" type="button" aria-label="Dark mode"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg></button>
+    </div>
+  </header>
 
-<style>
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:end;margin-bottom:22px}
-.top p{margin:.5em 0 0;color:var(--mut)}
-.links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
-.tool{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"ctl pic" "ctl read";gap:18px 28px}
-.ctl{grid-area:ctl}.pic{grid-area:pic}.read{grid-area:read}
-.pic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-.pane{border:1px solid var(--rule);border-radius:6px;padding:12px 12px 4px;background:var(--bg)}
-.pane header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.pane h3{font-size:17px;margin:0}.big{font-size:clamp(30px,3.4vw,42px);font-weight:600;line-height:1;letter-spacing:-.02em}
-.pane .fig{min-height:clamp(220px,30vw,330px)}
-.ctl{background:var(--panel);border-radius:6px;padding:16px 16px 10px;align-self:start}
-.ctl label{display:block;font-size:14.5px;margin-top:12px}.ctl label b{font-weight:600}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-input[type=range]{width:100%;height:30px;accent-color:var(--acc);margin:2px 0 0;cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-button{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border:1px solid var(--rule);border-radius:18px;background:var(--bg);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.phase{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:12px;font-size:14px;background:var(--trap)}
-details{margin-top:12px;font-size:14.5px}summary{cursor:pointer;min-height:32px}
-.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:2px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.read div{padding:8px 6px}.read span{display:block;font-size:13.5px;color:var(--mut)}.read b{font-size:20px;font-weight:600}
-.status{font-size:13.5px;color:var(--mut);min-height:1.4em;margin-top:8px}
-@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr);grid-template-areas:"pic" "ctl" "read"}}
-@media(max-width:600px){.pic{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band"><div class="wrap">
-  <div class="top">
-    <div>
-      <h1>Ergodicity breaking of active inference in carbon trading</h1>
-      <p>Companion to the Letter by Mingyue Ji and Hui Xing. Every curve on this page is computed in your browser from the model of the Letter.</p>
-    </div>
-    <div class="links"><a href="https://github.com/NWPUjimingyue/-aif-climate-tipping">Code and data</a><a href="#cite">How to cite</a></div>
-  </div>
-  <div class="tool">
-    <div class="pic">
-      <div class="pane"><header><h3 class="std" id="tStd">Standard buyer</h3><div><span class="big std num" id="lStd">–</span> <span class="small mut">learned</span></div></header><div class="fig"><svg id="pStd" role="img" aria-label="Belief paths of the standard buyer"></svg></div></div>
-      <div class="pane"><header><h3 class="erg" id="tErg">Ergodic buyer</h3><div><span class="big erg num" id="lErg">–</span> <span class="small mut">learned</span></div></header><div class="fig"><svg id="pErg" role="img" aria-label="Belief paths of the ergodic buyer"></svg></div></div>
-    </div>
-    <form class="ctl" id="ctl" onsubmit="return false">
-      <label for="lam"><span class="row"><b>Preference precision <i>λ</i></b><span class="num" id="vLam"></span></span></label>
-      <input id="lam" type="range" min="0" max="1000" step="1">
-      <div class="phase" id="phase"></div>
-      <div class="chips" id="presets"></div>
-      <label for="s0"><span class="row"><b>Initial lean <i>σ</i><sub>0</sub></b><span class="num" id="vS0"></span></span></label>
+  <nav class="nav" id="nav" aria-label="Modules">
+    <button type="button" data-v="paths"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10c3 0 4-6 8-6s4 2 8 2M2 10c3 0 5 1 8 1s5-1 8-1M2 10c3 0 4 5 8 5s4 1 8 1"/></svg><span class="lf" data-i="nPaths">Belief paths</span><span class="ls" data-i="nPathsS">Paths</span></button>
+    <button type="button" data-v="info"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 16h16M3 15V3"/><path d="M3 11c4-1 8-5 14-7M3 11c4 0 9 1 14 2"/></svg><span class="lf" data-i="nInfo">Information</span><span class="ls" data-i="nInfoS">Info</span></button>
+    <button type="button" data-v="comp"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5c5 0 6 10 16 10M2 15c5 0 6-10 16-10"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/></svg><span class="lf" data-i="nComp">Confounding contract</span><span class="ls" data-i="nCompS">Contract</span></button>
+    <button type="button" data-v="phase"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 7c5 1 9 4 15 5"/><circle cx="8" cy="13" r="1.7"/></svg><span class="lf" data-i="nPhase">Phase diagram</span><span class="ls" data-i="nPhaseS">Phase</span></button>
+    <button type="button" data-v="budget"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="12" height="10" rx="1.5"/><path d="M15 8.5h2v3h-2M5.5 8v4M8 8v4"/></svg><span class="lf" data-i="nBudget">Carbon budget</span><span class="ls" data-i="nBudgetS">Budget</span></button>
+    <button type="button" data-v="climate"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 12.5V4a2 2 0 0 1 4 0v8.5a3.5 3.5 0 1 1-4 0z"/><path d="M10 9v5"/></svg><span class="lf" data-i="nClimate">Climate</span><span class="ls" data-i="nClimateS">Climate</span></button>
+    <button type="button" data-v="about"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.1"/></svg><span class="lf" data-i="nAbout">About</span><span class="ls" data-i="nAboutS">About</span></button>
+    <div class="sp"></div>
+    <div class="kb" data-i="keys">Keys 1–7 switch modules.</div>
+  </nav>
+
+  <main class="main" id="main">
+    <section class="view" data-view="paths">
+      <h1 data-i="hPaths">Belief paths</h1>
+      <p class="lead" data-i="lPaths">Each line is one simulated agent: the belief it assigns to the true cost type of its counterparty, round by round. The large number is the share of 800 agents whose belief exceeds 0.993 after the last round.</p>
+      <div class="two">
+        <div class="plate"><header><h3 class="std" id="tStd"></h3><div><span class="big std num" id="lStd">–</span> <span class="mut" data-i="learned">learned</span></div></header><div class="fig" style="min-height:clamp(260px,42vh,460px)"><svg id="pStd" role="img"></svg></div></div>
+        <div class="plate"><header><h3 class="erg" id="tErg"></h3><div><span class="big erg num" id="lErg">–</span> <span class="mut" data-i="learned">learned</span></div></header><div class="fig" style="min-height:clamp(260px,42vh,460px)"><svg id="pErg" role="img"></svg></div></div>
+      </div>
+      <p class="cap" id="pathsCap"></p>
+    </section>
+
+    <section class="view" data-view="info" hidden>
+      <h1 data-i="hInfo">The expected gain grows, the typical agent forgets</h1>
+      <div class="split">
+        <div class="plate"><div class="fig" style="min-height:clamp(300px,48vh,480px)"><svg id="fan" role="img"></svg></div>
+          <div class="key" id="fanKey"></div></div>
+        <div class="prose" id="infoTxt"></div>
+      </div>
+    </section>
+
+    <section class="view" data-view="comp" hidden>
+      <h1 data-i="hComp">The confounding contract teaches nothing</h1>
+      <div class="split">
+        <div>
+          <div class="plate"><div class="fig" style="min-height:170px"><svg id="acc" role="img"></svg></div>
+            <div class="fig" style="min-height:clamp(240px,34vh,340px)"><svg id="gfun" role="img"></svg></div>
+            <div class="key" id="gKey"></div></div>
+          <div class="ctlrow"><label for="bel"><span class="row"><b data-i="belief">Belief, log odds ℓ − ℓ<sub>c</sub></b><span id="vBel" class="num"></span></span></label>
+            <input id="bel" class="plain" type="range" min="-3" max="3" step="0.01" value="0">
+            <p id="gTxt" style="margin:4px 0 0"></p></div>
+        </div>
+        <div class="prose"><p id="cxTxt"></p><div id="compTxt"></div></div>
+      </div>
+    </section>
+
+    <section class="view" data-view="phase" hidden>
+      <h1 data-i="hPhase">One phase diagram for every trade</h1>
+      <div class="split">
+        <div class="plate"><div class="fig" style="min-height:clamp(320px,50vh,500px)"><svg id="phd" role="img"></svg></div>
+          <div class="key" id="phKey"></div></div>
+        <div class="prose"><div id="phaseTxt"></div><p id="probe" class="mut"></p></div>
+      </div>
+      <div class="tw"><table class="uni" id="uni"></table></div>
+      <p class="cap" id="scope"></p>
+    </section>
+
+    <section class="view" data-view="budget" hidden>
+      <h1 data-i="hBudget">Ignorance costs the carbon budget</h1>
+      <div class="prose" id="budgetTxt"></div>
+      <div class="note" id="svNote" hidden></div>
+      <div class="two" id="svWrap" style="margin-top:14px">
+        <div class="plate"><div class="fig" style="min-height:clamp(260px,40vh,380px)"><svg id="survB" role="img"></svg></div><div class="key" id="svKey"></div></div>
+        <div class="plate"><div class="fig" style="min-height:clamp(260px,40vh,380px)"><svg id="survL" role="img"></svg></div>
+          <div class="row" style="margin:6px 2px"><span id="swTxt" class="mut" style="font-size:13.5px"></span><button type="button" class="btn" id="sweep" data-i="recompute">Recompute</button></div></div>
+      </div>
+    </section>
+
+    <section class="view" data-view="climate" hidden>
+      <h1 data-i="hClimate">At 1.7 °C, learning decides survival</h1>
+      <div class="split">
+        <div class="plate"><div class="fig" style="min-height:clamp(280px,44vh,420px)"><svg id="clim" role="img"></svg></div><div class="key" id="climKey"></div></div>
+        <div>
+          <div class="prose" id="climTxt"></div>
+          <div class="ctlrow"><label for="dT"><span class="row"><b data-i="warming">Warming level ΔT</b><span class="num" id="vdT"></span></span></label>
+            <input id="dT" class="plain" type="range" min="1.55" max="1.95" step="0.0025"></div>
+          <p id="dTtxt"></p>
+          <h3 data-i="tipH">Avoiding tipping elements over the window</h3>
+          <div class="mut" style="font-size:13.5px" data-i="tipSub"></div>
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" data-view="about" hidden>
+      <h1 data-i="hAbout">About this software</h1>
+      <div class="prose" id="aboutTxt"></div>
+      <h2 data-i="citeH">How to cite</h2>
+      <pre class="cite" id="citeTxt">M. Ji and H. Xing, Ergodicity Breaking of Active Inference in Carbon Trading before Tipping (2026).
+Code and data: https://github.com/NWPUjimingyue/-aif-climate-tipping (version 1.5.0).</pre>
+      <button type="button" class="btn" id="copy" data-i="copy">Copy citation</button> <span class="mut" id="copied"></span>
+      <p class="mut" style="font-size:14px;margin-top:18px" data-i="authors"></p>
+    </section>
+  </main>
+
+  <aside class="side" id="side" aria-label="Model">
+    <div class="row"><h2 data-i="model">Model</h2><button type="button" class="btn sideclose" id="closeSide" data-i="close">Close</button></div>
+    <p class="tt" id="tradeTxt"></p>
+    <div id="params"></div>
+    <div class="grp">
+      <label for="s0"><span class="row"><b data-i="s0">Initial lean σ₀</b><span class="num" id="vS0"></span></span></label>
       <input id="s0" type="range" min="0" max="1000" step="1">
-      <label for="N"><span class="row"><b>Rounds <i>N</i></b><span class="num" id="vN"></span></span></label>
+      <label for="N"><span class="row"><b data-i="N">Rounds N</b><span class="num" id="vN"></span></span></label>
       <input id="N" type="range" min="50" max="400" step="10">
-      <details><summary>Host of the abatement</summary>
-        <label for="G"><span class="row"><b>Response precision <i>Γ</i></b><span class="num" id="vG"></span></span></label>
-        <input id="G" type="range" min="6" max="60" step="1">
-        <label for="r"><span class="row"><b>Tolerance <i>r</i></b><span class="num" id="vR"></span></span></label>
-        <input id="r" type="range" min="0.15" max="0.45" step="0.005">
-        <label for="D"><span class="row"><b>Spread of preferred terms <i>Δ</i></b><span class="num" id="vD"></span></span></label>
-        <input id="D" type="range" min="0.2" max="0.6" step="0.01">
-      </details>
-      <div class="chips"><button type="button" id="rerun">New sample</button><button type="button" id="reset">Letter values</button></div>
-      <div class="status" id="status">Loading the model…</div>
-    </form>
-    <div class="read" id="read"></div>
-  </div>
-  <p class="small mut">Each panel shows 60 of the simulated buyers: the belief that each one assigns to the true cost type of its host, round by round. The share that learned counts all simulated buyers whose belief exceeds 0.993 in the last round.</p>
-</div></section>
+      <div style="margin-top:12px;font-size:14px" data-i="jump">Precision</div>
+      <div class="chips" id="presets"></div>
+      <div class="chips" style="margin-top:12px"><button type="button" class="btn" id="rerun" data-i="rerun">New sample</button><button type="button" class="btn" id="reset" data-i="reset">Letter values</button></div>
+    </div>
+    <div class="grp"><h2 data-i="normal">Normal form</h2><dl class="rd" id="read"></dl></div>
+  </aside>
 
-<style>
-.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
-.two .fig{min-height:clamp(260px,32vw,380px)}
-.eq{font-size:17px;margin:.6em 0;overflow-x:auto;overflow-y:hidden}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:6px}
-.key i.sw{display:inline-block;width:22px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
-@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band rule"><div class="wrap two">
-  <div><div class="fig"><svg id="fan" role="img" aria-label="Information of the buyers over rounds"></svg></div>
-    <div class="key"><span><i class="sw" style="border-color:var(--mut)"></i>mean of standard buyers</span><span><i class="sw" style="border-color:var(--ink);border-top-style:dashed"></i>initial information plus collected epistemic value</span><span><i class="sw std" style="border-color:var(--std)"></i>median, standard</span><span><i class="sw" style="border-color:var(--erg)"></i>median, ergodic</span></div></div>
-  <div>
-    <h2>The expected gain grows, the typical buyer forgets</h2>
-    <p>The epistemic value is exactly the expected growth of the information <span class="tex" data-tex="\mathcal I_t">I_t</span> of the buyer. Near the confounding contract the belief follows a random multiplicative map,</p>
-    <div class="eq tex" data-tex="\delta\ell_{t+1}=\left[1+K\,(a_t-p_{\rm c})\right]\delta\ell_t ,">δℓ(t+1) = [1 + K (a_t − p_c)] δℓ(t)</div>
-    <p>so the mean information grows at the ensemble rate <span class="tex" data-tex="\ln[1+K^2p_{\rm c}(1-p_{\rm c})]">ln[1+K²p_c(1−p_c)]</span>, carried by a few lucky runs, while the information of the typical buyer grows at the time-average rate <span class="tex" data-tex="2\Lambda">2Λ</span>, with</p>
-    <div class="eq tex" data-tex="\Lambda=p_{\rm c}\ln[1+K(1-p_{\rm c})]+(1-p_{\rm c})\ln|1-Kp_{\rm c}| .">Λ = p_c ln[1+K(1−p_c)] + (1−p_c) ln|1−K p_c|</div>
-    <p id="fanTxt"></p>
-  </div>
-</div></section>
-
-<section class="band rule"><div class="wrap two">
-  <div>
-    <h2>The compromise is the one contract that teaches nothing</h2>
-    <p>Both cost types accept the compromise <span class="tex" data-tex="x=1/2">x = 1/2</span> with the same probability <span class="tex" data-tex="p_{\rm c}">p_c</span>. The standard buyer minimizes <span class="tex" data-tex="G_w=-\lambda\bar p_w-I_w">G_w = −λ p̄_w − I_w</span>; above the critical precision its minimum sits on the compromise. The ergodic buyer replaces <span class="tex" data-tex="I_w">I_w</span> by the expected growth of the logarithm of the information,</p>
-    <div class="eq tex" data-tex="I^{\rm erg}_w(x)=\mathbb E_{a\mid x}\ln\mathcal I(q')-\ln\mathcal I(q),">I_erg = E ln I(q′) − ln I(q)</div>
-    <p>which is minus infinity at the compromise under ignorance, so it always tests the host.</p>
-    <label for="bel" style="display:block;margin-top:14px"><span class="row"><b>Belief of the buyer, log odds <i>ℓ</i></b><span class="num" id="vBel"></span></span></label>
-    <input id="bel" type="range" min="-3" max="3" step="0.01" value="0">
-    <p id="gTxt" class="small"></p>
-  </div>
-  <div><div class="fig" style="min-height:150px"><svg id="acc" role="img" aria-label="Acceptance probabilities"></svg></div>
-    <div class="fig" style="min-height:230px"><svg id="gfun" role="img" aria-label="Expected free energy of the two buyers"></svg></div></div>
-</div></section>
-
-<style>
-.phd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
-.phd .fig{min-height:clamp(300px,36vw,420px)}
-#probe{font-size:15px;min-height:3.2em}
-@media(max-width:820px){.phd{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band rule"><div class="wrap phd">
-  <div>
-    <h2>One phase diagram for every host</h2>
-    <p>The loop gain <span class="tex" data-tex="K">K</span> and the acceptance probability <span class="tex" data-tex="p_{\rm c}">p_c</span> fix the Lyapunov exponent. Blue is the ignorance attractor, red is learning. The boundary <span class="tex" data-tex="K_{\rm a}(p_{\rm c})">K_a(p_c)</span> is universal; the dashed line marks <span class="tex" data-tex="1/p_{\rm c}">1/p_c</span>, below which every refusal only shrinks the deviation.</p>
-    <p>Active inference sets the gain by a Curie–Weiss law in the epistemic temperature <span class="tex" data-tex="\mathcal T=1/\lambda">T = 1/λ</span>,</p>
-    <div class="eq tex" data-tex="K=\frac{K_\infty\mathcal T_{\rm s}}{\mathcal T_{\rm s}-\mathcal T},\qquad K_\infty=\frac{1}{2p_{\rm c}-1}.">K = K∞ T_s/(T_s − T)</div>
-    <p>The vertical segment is this path for the current host, from the critical precision down to the pragmatic gain <span class="tex" data-tex="K_\infty">K∞</span>; the ring is the current buyer.</p>
-    <p id="probe" class="mut">Point at the diagram to read Λ and ν.</p>
-  </div>
-  <div class="fig"><svg id="phd" role="img" aria-label="Universal phase diagram"></svg></div>
-</div></section>
-
-<style>
-.sv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
-.sv .fig{min-height:clamp(260px,30vw,340px)}
-@media(max-width:820px){.sv{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band rule"><div class="wrap">
-  <h2>Ignorance costs the carbon budget</h2>
-  <p>A trapped buyer emits at the rate <span class="tex" data-tex="1-\alpha p_{\rm c}">1 − α p_c</span> per round, a learning buyer at <span class="tex" data-tex="1-\alpha p_{\max}">1 − α p_max</span>. Inside the window between the two, shaded, the budget lasts only if the buyer learns. Survival means the cumulative emissions stay within <span class="tex" data-tex="bN">bN</span>.</p>
-  <div class="sv">
-    <div><div class="fig"><svg id="survB" role="img" aria-label="Survival probability versus allowance"></svg></div>
-      <div class="key"><span><i class="sw" style="border-color:var(--inf);border-top-style:dotted"></i>informed</span><span><i class="sw" style="border-color:var(--std)"></i>standard</span><span><i class="sw" style="border-color:var(--erg)"></i>ergodic</span><span><i class="sw" style="border-color:var(--prag)"></i>pragmatic</span></div></div>
-    <div><div class="fig"><svg id="survL" role="img" aria-label="Survival probability versus preference precision"></svg></div>
-      <div class="row small"><span id="swTxt" class="mut">Survival in the middle of the window, for every precision.</span><button type="button" id="sweep">Recompute</button></div></div>
-  </div>
-</div></section>
-
-<style>
-.cl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
-.cl .fig{min-height:clamp(260px,30vw,350px)}
-.bars{display:grid;gap:6px;margin-top:8px}
-.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px}
-.bar .tr{position:relative;height:18px;background:var(--win);border-radius:2px}
-.bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
-.bar .tr i.a{background:var(--prag);height:8px}.bar .tr i.b{background:var(--erg);top:9px;height:8px}
-@media(max-width:820px){.cl{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band rule"><div class="wrap cl">
-  <div>
-    <div class="fig"><svg id="clim" role="img" aria-label="Survival probability versus warming level"></svg></div>
-    <div class="key"><span><i class="sw" style="border-color:var(--inf);border-top-style:dotted"></i>informed</span><span><i class="sw" style="border-color:var(--ink);border-top-style:dashed"></i>Bayes-optimal</span><span><i class="sw" style="border-color:var(--stdl)"></i>standard, λ = 1.4</span><span><i class="sw" style="border-color:var(--std)"></i>standard, λ = 20</span><span><i class="sw" style="border-color:var(--prag)"></i>pragmatic</span><span><i class="sw" style="border-color:var(--erg)"></i>ergodic, λ = 20</span></div>
-  </div>
-  <div>
-    <h2>At 1.7 °C, learning decides survival</h2>
-    <p>One round is one year from 2026 to 2049; a round without trade emits 42.2 GtCO<sub>2</sub>. Abatement depths follow the median 2 °C and 1.5 °C pathways, and the remaining budgets of the Global Carbon Budget 2025 turn a warming level into an allowance. These curves are the stored simulations of the Letter.</p>
-    <label for="dT"><span class="row"><b>Warming level <i>ΔT</i></b><span class="num" id="vdT"></span></span></label>
-    <input id="dT" type="range" min="1.55" max="1.95" step="0.0025">
-    <p id="dTtxt" class="small"></p>
-    <h3 style="margin-top:14px">Avoiding tipping elements over the window</h3>
-    <div class="small mut"><span class="prag">pragmatic</span> against <span class="erg">ergodic, λ = 20</span>; thresholds of Armstrong McKay et al. (2022)</div>
-    <div class="bars" id="bars"></div>
-  </div>
-</div></section>
-
-<style>
-.foot{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
-.foot pre{white-space:pre-wrap;background:var(--panel);padding:12px;border-radius:6px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:.5em 0}
-@media(max-width:820px){.foot{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band rule"><div class="wrap foot">
-  <div>
-    <h2>How this page computes</h2>
-    <p>The host accepts the terms <i>x</i> with the logit probability of Eq. (1) of the Letter, and the buyer updates its log odds by Bayes' rule, Eq. (2). Each buyer's policy is tabulated once per setting on 320 log-spaced beliefs between 10<sup>−4</sup> and 40 by a global grid search over the terms followed by a golden-section refinement; below the grid the standard and pragmatic buyers use the exact linear response on the compromise branch, and the ergodic buyer keeps its type test. Terms are stored as offsets from the compromise, and the update uses a Taylor series at tiny offsets, so beliefs as close to ignorance as 10<sup>−300</sup> stay exact.</p>
-    <p>The top panels simulate 800 buyers of each kind with initial log odds drawn from a normal distribution of width <i>σ</i><sub>0</sub> and types drawn evenly; the information panel follows 2500 buyers from <span class="tex" data-tex="|\delta\ell_0|=10^{-3}">|δℓ₀| = 10⁻³</span>; the survival curves use 800 buyers per kind and the exact binomial law for the informed buyer. With the values of the Letter the page reproduces its learning probabilities, 0.25 for the standard buyer at λ = 20 and 0.11 for the pragmatic buyer, and its survival probabilities in the window. The Bayes-optimal buyer needs dynamic programming over rounds, budgets and beliefs and appears only in the stored climate results.</p>
-  </div>
-  <div id="cite">
-    <h2>How to cite</h2>
-    <pre id="citeTxt">M. Ji and H. Xing, Ergodicity Breaking of Active Inference in Carbon Trading before Tipping (2026).
-Code and data: https://github.com/NWPUjimingyue/-aif-climate-tipping (version 1.4.0).</pre>
-    <button type="button" id="copy">Copy citation</button> <span class="small mut" id="copied"></span>
-    <p class="small mut">Mingyue Ji, School of Automation, and Hui Xing, School of Physical Science and Technology, Northwestern Polytechnical University, Xi'an, China.</p>
-  </div>
-</div></section>
+  <footer class="stat"><span id="status">Loading the model…</span><span><a href="https://github.com/NWPUjimingyue/-aif-climate-tipping" target="_blank" rel="noopener" data-i="code">Code and data</a>  <span class="num">v1.5.0</span></span></footer>
+</div>
 
 <script>
-// Model of the Letter (symmetric logit host), the three buyers' policies, and the simulation.
-// Convention: l = log odds of the type +, whose preferred terms are m+ = (1 + Delta)/2.
-// Terms are stored as y = x - 1/2, so that the tiny offsets near the compromise keep their digits.
+// Models of the Letter and of its universality tests (Sec. S6 of the SM), the three buyers' policies,
+// and the simulation.
+// Convention: l = log odds of the type +. Terms are stored as offsets y = x - x_c from the confounding
+// contract x_c, so that the tiny offsets near the confounding contract keep their digits.
+// Every model M provides: pc, xc, lc (confounded log odds), wc, ylo, yhi, sym, u(y) -> [logit p+, logit p-],
+// inc(y, a) (change of l after response a), R(w, y, p+, p-) (pragmatic value), info(l) (information
+// relative to the confounded belief), lams, lamc, Kinf, Ka, lama, K(lam), g(kind, lam), budget, pmaxs.
 const LN2 = Math.LN2;
 const sig = z => z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
 const logsig = z => z >= 0 ? -Math.log1p(Math.exp(-z)) : z - Math.log1p(Math.exp(z));
@@ -231,6 +333,13 @@ function infoL(l) {
   if (a < 1e-3) { const m2 = m * m; return m2 * (0.5 + m2 * (1 / 12 + m2 / 30)); }
   if (a >= 1) return LN2;
   return 0.5 * ((1 + m) * Math.log1p(m) + (1 - m) * Math.log1p(-m));
+}
+// D_KL[q || q_c] for log odds l and confounded log odds lc, accurate near l = lc
+const softplus = z => z > 0 ? z + Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z));
+function infoRel(l, lc) {
+  const d = l - lc, wc = sig(lc);
+  if (Math.abs(d) < 1e-3) { const v = wc * (1 - wc); return d * d * (0.5 * v + d * v * (1 - 2 * wc) / 3 + d * d * v * (1 - 6 * v) / 8); }
+  return Math.max(0, sig(l) * d - (softplus(l) - softplus(lc)));
 }
 function mulberry32(a) {
   return function () {
@@ -244,41 +353,33 @@ function gauss(rng) {
   let u = 0; while (u === 0) u = rng();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng());
 }
-
-function makeModel(G, r, D, alpha) {
-  const M = { G, r, D, alpha };
-  M.u0 = G * (r - D / 2);
-  M.pc = sig(M.u0);
-  M.pmax = sig(G * r);
-  // logits of acceptance by the types + and - at terms y
-  M.u = y => Math.abs(y) <= D / 2 ? [M.u0 + G * y, M.u0 - G * y]
-    : [G * (r - Math.abs(y - D / 2)), G * (r - Math.abs(y + D / 2))];
-  const s = M.pc, d3 = -s * (1 - s) * (1 - 2 * s);
-  // change of l after the response a (Eq. 2); a Taylor series keeps precision at tiny |y|
-  M.inc = (y, a) => {
-    const e = G * y;
-    if (Math.abs(y) <= D / 2 && Math.abs(e) < 1e-4)
-      return a ? 2 * e * (1 - s) + e * e * e * d3 / 3 : -2 * e * s + e * e * e * d3 / 3;
-    const [up, um] = M.u(y);
-    return a ? logsig(up) - logsig(um) : logsig(-up) - logsig(-um);
-  };
-  // critical precision, Eq. (4): max over x of I_{1/2}(x) / (pc - pbar_{1/2}(x))
-  let best = -Infinity, ybest = 0;
-  for (let i = 1; i <= 5000; i++) {
-    const y = 0.5 * i / 5000, [up, um] = M.u(y), pp = sig(up), pm = sig(um), pb = 0.5 * (pp + pm);
-    const I = Hb(pb) - 0.5 * Hb(pp) - 0.5 * Hb(pm), dd = s - pb;
-    if (dd > 1e-10 && I / dd > best) { best = I / dd; ybest = y; }
+// normal distribution: erfc by its positive series below 2 and by a continued fraction above
+const SQRTPI = Math.sqrt(Math.PI);
+function erfcPos(x) {
+  if (x < 2) {
+    const x2 = x * x; let t = x, s = x;
+    for (let n = 1; n < 200; n++) { t *= 2 * x2 / (2 * n + 1); s += t; if (t < 1e-17 * s) break; }
+    return 1 - 2 / SQRTPI * Math.exp(-x2) * s;
   }
-  M.lamc = best; M.yc = ybest;
-  M.lams = s > 0.5 ? 1 / (2 * s - 1) : Infinity;
-  M.Kinf = s > 0.5 ? 1 / (2 * s - 1) : Infinity;
-  M.Ka = Ka(s);
-  const Ta = 2 * s - 1 - 1 / M.Ka;
-  M.lama = Ta > 0 ? 1 / Ta : Infinity;
-  return M;
+  let f = x, C = x, Dd = 0;
+  for (let k = 1; k < 400; k++) {
+    const a = 0.5 * k; Dd = 1 / (x + a * Dd); C = x + a / C; const del = C * Dd; f *= del;
+    if (Math.abs(del - 1) < 1e-16) break;
+  }
+  return Math.exp(-x * x) / SQRTPI / f;
 }
-// loop gain of the standard buyer on the compromise branch, Eq. (10) with K_inf = lambda_s
-const Kof = (lam, pc) => { const d = lam * (2 * pc - 1) - 1; return d > 0 ? lam / d : Infinity; };
+const Phi = z => z < 0 ? 0.5 * erfcPos(-z / Math.SQRT2) : 1 - 0.5 * erfcPos(z / Math.SQRT2);
+function logitPhi(z) {               // ln Phi(z) - ln Phi(-z)
+  const q = 0.5 * erfcPos(Math.abs(z) / Math.SQRT2), v = Math.log1p(-q) - Math.log(q);
+  return z >= 0 ? v : -v;
+}
+function PhiInv(p) {                 // Newton iterations on Phi
+  let z = 0;
+  for (let i = 0; i < 100; i++) { const dz = (Phi(z) - p) / (Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI)); z -= dz; if (Math.abs(dz) < 1e-15) break; }
+  return z;
+}
+
+// ---------------------------------------------------------------- universal functions
 const Lam = (K, p) => p * Math.log(Math.abs(1 + K * (1 - p))) + (1 - p) * Math.log(Math.abs(1 - K * p));
 function Ka(p) {               // single zero of Lambda for K > 1/p
   let lo = 1 / p + 1e-12, hi = 1 / p + 1;
@@ -294,69 +395,195 @@ function nuOf(K, p) {          // learning exponent, Eq. (9); 0 when there is no
   for (let i = 0; i < 100; i++) { const m = 0.5 * (lo + hi); if (f(m) < 0) lo = m; else hi = m; }
   return 0.5 * (lo + hi);
 }
+// loop gain of the standard buyer on the compromise branch of the Letter's host, Eq. (10) with K_inf = lambda_s
+const Kof = (lam, pc) => { const d = lam * (2 * pc - 1) - 1; return d > 0 ? lam / d : Infinity; };
+// attractor onset from the Curie-Weiss law K = K_inf lam/(lam - lam_s)
+const lamaOf = (Kinf, lams, ka) => isFinite(ka) && ka > Kinf ? ka * lams / (ka - Kinf) : Infinity;
 
+// ---------------------------------------------------------------- the host of the Letter
+function makeModel(G, r, D, alpha) {
+  const M = { type: 'letter', G, r, D, alpha, xc: 0.5, lc: 0, wc: 0.5, ylo: -0.5, yhi: 0.5, sym: true, budget: true };
+  M.u0 = G * (r - D / 2);
+  M.pc = sig(M.u0);
+  M.pmax = sig(G * r); M.pmaxs = [M.pmax, M.pmax];
+  // logits of acceptance by the types + and - at terms y
+  M.u = y => Math.abs(y) <= D / 2 ? [M.u0 + G * y, M.u0 - G * y]
+    : [G * (r - Math.abs(y - D / 2)), G * (r - Math.abs(y + D / 2))];
+  const s = M.pc, d3 = -s * (1 - s) * (1 - 2 * s);
+  // change of l after the response a (Eq. 2); a Taylor series keeps precision at tiny |y|
+  M.inc = (y, a) => {
+    const e = G * y;
+    if (Math.abs(y) <= D / 2 && Math.abs(e) < 1e-4)
+      return a ? 2 * e * (1 - s) + e * e * e * d3 / 3 : -2 * e * s + e * e * e * d3 / 3;
+    const [up, um] = M.u(y);
+    return a ? logsig(up) - logsig(um) : logsig(-up) - logsig(-um);
+  };
+  M.R = (w, y, pp, pm) => w * pp + (1 - w) * pm;
+  M.info = infoL;
+  // critical precision, Eq. (4): max over x of I_{1/2}(x) / (pc - pbar_{1/2}(x))
+  let best = -Infinity, ybest = 0;
+  for (let i = 1; i <= 5000; i++) {
+    const y = 0.5 * i / 5000, [up, um] = M.u(y), pp = sig(up), pm = sig(um), pb = 0.5 * (pp + pm);
+    const I = Hb(pb) - 0.5 * Hb(pp) - 0.5 * Hb(pm), dd = s - pb;
+    if (dd > 1e-10 && I / dd > best) { best = I / dd; ybest = y; }
+  }
+  M.lamc = best; M.yc = ybest;
+  M.lams = s > 0.5 ? 1 / (2 * s - 1) : Infinity;
+  M.Kinf = s > 0.5 ? 1 / (2 * s - 1) : Infinity;
+  M.Ka = Ka(s);
+  const Ta = 2 * s - 1 - 1 / M.Ka;
+  M.lama = Ta > 0 ? 1 / Ta : Infinity;
+  M.K = lam => Kof(lam, s);
+  M.g = (kind, lam) => kind === 'prag' ? (s > 0.5 ? 1 / (2 * G * (2 * s - 1)) : NaN)
+    : kind === 'std' && lam * (2 * s - 1) > 1 ? lam / (2 * G * (lam * (2 * s - 1) - 1)) : NaN;
+  M.ok = true;
+  return M;
+}
+
+// ---------------------------------------------------------------- general confounded trades, Sec. S6
+// spec: { type, lp: x -> [logit p+, logit p-], revenue: bool, bracket: [a, b], sym, budget }
+function makeTrade(spec) {
+  const M = { type: spec.type, sym: !!spec.sym, budget: !!spec.budget, alpha: 0.5, ylo: 0, yhi: 1, ok: false };
+  const lp = spec.lp, dif = x => { const [a, b] = lp(x); return a - b; };
+  let [a, b] = spec.bracket, fa = dif(a), fb = dif(b);
+  if (!(fa * fb < 0)) { M.err = 'the two types never accept the same terms'; return M; }
+  for (let i = 0; i < 200; i++) { const m = 0.5 * (a + b), fm = dif(m); if (fm === 0) { a = b = m; break; } if (fa * fm < 0) { b = m; fb = fm; } else { a = m; fa = fm; } }
+  const xc = 0.5 * (a + b);
+  M.xc = xc; M.ylo = -xc; M.yhi = 1 - xc;
+  M.u = y => lp(xc + y);
+  M.pc = sig(lp(xc)[0]);
+  const P = y => { const [u, v] = M.u(y); return [sig(u), sig(v)]; };
+  const h = 1e-6, [pp1, pm1] = P(h), [pp0, pm0] = P(-h);
+  const dpp = (pp1 - pp0) / (2 * h), dpm = (pm1 - pm0) / (2 * h), D = dpp - dpm;
+  M.D = D;
+  M.R = spec.revenue ? (w, y, pp, pm) => (xc + y) * (w * pp + (1 - w) * pm) : (w, y, pp, pm) => w * pp + (1 - w) * pm;
+  // confounded belief: the pragmatic value is stationary at x_c
+  const wc = spec.sym ? 0.5 : spec.revenue ? (-M.pc / xc - dpm) / D : -dpm / D;
+  if (!(wc > 0 && wc < 1)) { M.err = 'no belief makes the confounding contract pragmatically optimal'; return M; }
+  M.wc = wc; M.lc = Math.log(wc / (1 - wc));
+  M.info = l => infoRel(l, M.lc);
+  // increments: exact differences of log probabilities, a quadratic Taylor series at tiny offsets
+  const d1 = y => { const [u, v] = M.u(y); return logsig(u) - logsig(v); };
+  const d0 = y => { const [u, v] = M.u(y); return logsig(-u) - logsig(-v); };
+  const s = M.pc, k = 1e-3;
+  const c11 = D / s, c01 = -D / (1 - s), c12 = (d1(k) + d1(-k)) / (2 * k * k), c02 = (d0(k) + d0(-k)) / (2 * k * k);
+  M.inc = (y, a) => Math.abs(y) < 1e-6 ? (a ? (c11 + c12 * y) * y : (c01 + c02 * y) * y) : (a ? d1(y) : d0(y));
+  // curvatures at the confounding contract give K_inf and lambda_s (Sec. S4)
+  const Rw = y => { const [p, q] = P(y); return M.R(wc, y, p, q); }, hh = 1e-4;
+  const Rxx = (Rw(hh) - 2 * Rw(0) + Rw(-hh)) / (hh * hh);
+  const Rxl = wc * (1 - wc) * D * (spec.revenue ? xc : 1);
+  const J = wc * (1 - wc) * D * D / (s * (1 - s));
+  if (!(Rxx < 0) || !(s > 0.5 || spec.revenue)) { M.err = 'the confounding contract is not a pragmatic optimum'; }
+  M.Kinf = D * Rxl / (s * (1 - s) * Math.abs(Rxx));
+  M.lams = J / Math.abs(Rxx);
+  // critical precision: the confounding contract is the global minimizer at the confounded belief
+  let best = -Infinity; const R0 = Rw(0);
+  for (let i = 0; i <= 20000; i++) {
+    const y = M.ylo + (M.yhi - M.ylo) * i / 20000; if (Math.abs(y) < 1e-6) continue;
+    const [p, q] = P(y), pb = wc * p + (1 - wc) * q, I = Hb(pb) - wc * Hb(p) - (1 - wc) * Hb(q), dR = R0 - M.R(wc, y, p, q);
+    if (dR > 1e-12 && I / dR > best) best = I / dR;
+  }
+  M.lamc = M.err ? Infinity : Math.max(best, M.lams);
+  M.Ka = s > 0.5 ? Ka(s) : Infinity;
+  M.lama = lamaOf(M.Kinf, M.lams, M.Ka);
+  M.K = lam => lam > M.lams ? M.Kinf * lam / (lam - M.lams) : Infinity;
+  M.g = (kind, lam) => { const K = kind === 'prag' ? M.Kinf : kind === 'std' ? M.K(lam) : NaN; return isFinite(K) ? K * s * (1 - s) / D : NaN; };
+  // informed buyer: preferred terms of each type
+  M.pmaxs = [0, 0];
+  for (let i = 0; i <= 4000; i++) { const [p, q] = P(M.ylo + (M.yhi - M.ylo) * i / 4000); M.pmaxs[0] = Math.max(M.pmaxs[0], p); M.pmaxs[1] = Math.max(M.pmaxs[1], q); }
+  M.pmax = 0.5 * (M.pmaxs[0] + M.pmaxs[1]);
+  M.ok = !M.err;
+  return M;
+}
+// the four trades of the universality tests; the host of the Letter is makeModel
+function asymHost(Gp, Gm, rp, rm, D) {
+  const mp = 0.5 + D / 2, mm = 0.5 - D / 2;
+  return makeTrade({ type: 'asym', lp: x => [Gp * (rp - Math.abs(x - mp)), Gm * (rm - Math.abs(x - mm))], bracket: [mm, mp], sym: Gp === Gm && rp === rm, budget: true });
+}
+function probitHost(c, D, pc) {
+  const r = D / 2 + PhiInv(pc) / c, mp = 0.5 + D / 2, mm = 0.5 - D / 2;
+  return makeTrade({ type: 'probit', lp: x => [logitPhi(c * (r - Math.abs(x - mp))), logitPhi(c * (r - Math.abs(x - mm)))], bracket: [mm, mp], sym: true, budget: true });
+}
+function gaussHost(s, D, pc) {
+  const d = D / 2, p0 = pc / Math.exp(-d * d / (2 * s * s)), mp = 0.5 + D / 2, mm = 0.5 - D / 2;
+  if (!(p0 < 1)) return { type: 'gauss', ok: false, err: `acceptance at the preferred terms would exceed 1 (p₀ = ${p0.toFixed(3)})` };
+  const lg = m => x => { const lnp = Math.log(p0) - (x - m) * (x - m) / (2 * s * s); return lnp - Math.log1p(-Math.exp(lnp)); };
+  const fp = lg(mp), fm = lg(mm);
+  const M = makeTrade({ type: 'gauss', lp: x => [fp(x), fm(x)], bracket: [mm, mp], sym: true, budget: true });
+  M.p0 = p0; return M;
+}
+function allowanceSale(Gp, Gm, xc, pc) {
+  const L = Math.log(pc / (1 - pc)), cp = xc + L / Gp, cm = xc + L / Gm;
+  const M = makeTrade({ type: 'sale', lp: x => [Gp * (cp - x), Gm * (cm - x)], bracket: [0.001, 0.999], revenue: true, budget: false });
+  M.cp = cp; M.cm = cm; return M;
+}
+
+// ---------------------------------------------------------------- buyers
 // one-step objective of each buyer at belief l and terms y
 function objective(M, kind, lam, l) {
   const w = sig(l);
   return y => {
-    const [up, um] = M.u(y), pp = sig(up), pm = sig(um), pb = w * pp + (1 - w) * pm;
-    if (kind === 'prag') return -pb;
-    if (kind === 'std') return -lam * pb - (Hb(pb) - w * Hb(pp) - (1 - w) * Hb(pm));
-    const i1 = infoL(l + M.inc(y, 1)), i0 = infoL(l + M.inc(y, 0));   // ergodic, Eq. (11)
+    const [up, um] = M.u(y), pp = sig(up), pm = sig(um), pb = w * pp + (1 - w) * pm, R = M.R(w, y, pp, pm);
+    if (kind === 'prag') return -R;
+    if (kind === 'std') return -lam * R - (Hb(pb) - w * Hb(pp) - (1 - w) * Hb(pm));
+    const i1 = M.info(l + M.inc(y, 1)), i0 = M.info(l + M.inc(y, 0));   // ergodic, Eq. (11)
     if (i1 <= 0 || i0 <= 0) return Infinity;
-    return -lam * pb - (pb * Math.log(i1) + (1 - pb) * Math.log(i0));
+    return -lam * R - (pb * Math.log(i1) + (1 - pb) * Math.log(i0));
   };
 }
-function argmin(f) {           // global grid, then golden section inside the best cell
-  const n = 1200;
+function argmin(f, lo, hi) {   // global grid, then golden section inside the best cell
+  const n = 1200, dx = (hi - lo) / n;
   let jb = 0, fb = Infinity;
-  for (let j = 0; j <= n; j++) { const v = f(-0.5 + j / n); if (v < fb) { fb = v; jb = j; } }
-  let a = -0.5 + Math.max(0, jb - 1) / n, b = -0.5 + Math.min(n, jb + 1) / n;
+  for (let j = 0; j <= n; j++) { const v = f(lo + j * dx); if (v < fb) { fb = v; jb = j; } }
+  let a = lo + Math.max(0, jb - 1) * dx, b = lo + Math.min(n, jb + 1) * dx;
   const g = (Math.sqrt(5) - 1) / 2;
   let c = b - g * (b - a), d = a + g * (b - a), fc = f(c), fd = f(d);
   for (let k = 0; k < 60; k++) {
     if (fc < fd) { b = d; d = c; fd = fc; c = b - g * (b - a); fc = f(c); }
     else { a = c; c = d; fc = fd; d = a + g * (b - a); fd = f(d); }
   }
-  const y = 0.5 * (a + b), yg = -0.5 + jb / n;
+  const y = 0.5 * (a + b), yg = lo + jb * dx;
   return f(y) <= fb ? y : yg;
 }
-// policy tabulated on a log-spaced grid of l > 0; y(-l) = -y(l) by the symmetry of the host
+// policy tabulated on log-spaced deviations |l - lc| from the confounded belief, on both sides
+// (mirrored for symmetric hosts); below the grid the exact linear response on the compromise branch
 function makePolicy(M, kind, lam) {
-  const n = 320, lmin = 1e-4, lmax = 40, L = Math.log(lmax / lmin);
-  const ys = new Float64Array(n);
-  for (let i = 0; i < n; i++) ys[i] = argmin(objective(M, kind, lam, lmin * Math.exp(L * i / (n - 1))));
-  const s = M.pc;
-  const g = kind === 'prag' ? (s > 0.5 ? 1 / (2 * M.G * (2 * s - 1)) : NaN)
-    : kind === 'std' && lam * (2 * s - 1) > 1 ? lam / (2 * M.G * (lam * (2 * s - 1) - 1)) : NaN;
-  const onBranch = kind !== 'erg' && Math.abs(ys[0]) < 0.05 && isFinite(g);
+  const n = 320, lmin = 1e-4, lmax = 40, L = Math.log(lmax / lmin), lc = M.lc;
+  const yp = new Float64Array(n), ym = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const d = lmin * Math.exp(L * i / (n - 1));
+    yp[i] = argmin(objective(M, kind, lam, lc + d), M.ylo, M.yhi);
+    ym[i] = M.sym ? -yp[i] : argmin(objective(M, kind, lam, lc - d), M.ylo, M.yhi);
+  }
+  const g = M.g(kind, lam);
+  const onBranch = kind !== 'erg' && Math.abs(yp[0]) < 0.05 && Math.abs(ym[0]) < 0.05 && isFinite(g);
   const pol = (l, rng) => {
-    const a = Math.abs(l);
-    let sg = l > 0 ? 1 : l < 0 ? -1 : (rng() < 0.5 ? 1 : -1);
-    if (a < lmin) return onBranch ? g * l : sg * ys[0];   // exact linear response below the grid
-    if (a >= lmax) return sg * ys[n - 1];
+    const dl = l - lc, a = Math.abs(dl);
+    const pos = dl > 0 ? true : dl < 0 ? false : rng() < 0.5, ys = pos ? yp : ym;
+    if (a < lmin) return onBranch ? g * dl : ys[0];   // exact linear response below the grid
+    if (a >= lmax) return ys[n - 1];
     const t = Math.log(a / lmin) / L * (n - 1), k = Math.min(n - 2, Math.floor(t)), f = t - k;
     const y0 = ys[k], y1 = ys[k + 1];
-    return sg * (Math.abs(y1 - y0) > 1e-3 ? (f < 0.5 ? y0 : y1) : y0 + f * (y1 - y0));
+    return Math.abs(y1 - y0) > 1e-3 ? (f < 0.5 ? y0 : y1) : y0 + f * (y1 - y0);
   };
-  pol.kind = kind; pol.lam = lam; pol.onBranch = onBranch; pol.y0 = ys[0];
+  pol.kind = kind; pol.lam = lam; pol.onBranch = onBranch; pol.y0 = yp[0];
   return pol;
 }
 
-// runs: independent buyers; types drawn evenly; l0 ~ N(0, s0) or +-l0 with random sign
+// runs: independent buyers; types drawn evenly; l0 ~ lc + N(0, s0) or lc +- l0 with random sign
 function simulate(M, pol, o) {
-  const rng = mulberry32(o.seed >>> 0), R = o.runs, N = o.N, a = M.alpha;
+  const rng = mulberry32(o.seed >>> 0), R = o.runs, N = o.N, a = M.alpha, lc = M.lc;
   const E = new Float64Array(R), learned = new Uint8Array(R);
   const info = o.info ? new Float64Array((N + 1) * R) : null;
   const cumI = o.info ? new Float64Array(N + 1) : null;
   const paths = [];
   for (let k = 0; k < R; k++) {
     const th = rng() < 0.5 ? 1 : -1;
-    let l = o.l0 != null ? (rng() < 0.5 ? o.l0 : -o.l0) : o.s0 * gauss(rng);
-    let e = 0, acc = infoL(l);
+    let l = lc + (o.l0 != null ? (rng() < 0.5 ? o.l0 : -o.l0) : o.s0 * gauss(rng));
+    let e = 0, acc = M.info(l);
     const path = k < (o.paths || 0) ? new Float32Array(N + 1) : null;
     for (let t = 0; t < N; t++) {
-      if (info) { info[t * R + k] = infoL(l); cumI[t] += acc; }
+      if (info) { info[t * R + k] = M.info(l); cumI[t] += acc; }
       if (path) path[t] = sig(th * l);
       const y = pol(l, rng), [up, um] = M.u(y);
       if (info) {   // epistemic value I_w(x) of this contract, accumulated along the run
@@ -367,7 +594,7 @@ function simulate(M, pol, o) {
       if (Math.abs(l) < 60) l += M.inc(y, acc1);
       e += 1 - a * acc1;
     }
-    if (info) { info[N * R + k] = infoL(l); cumI[N] += acc; }
+    if (info) { info[N * R + k] = M.info(l); cumI[N] += acc; }
     if (path) { path[N] = sig(th * l); paths.push(path); }
     E[k] = e; learned[k] = th * l > 5 ? 1 : 0;
   }
@@ -375,31 +602,179 @@ function simulate(M, pol, o) {
   return { E, learned, info, cumI, paths, R, N };
 }
 const survival = (sim, b) => { let c = 0; const B = b * sim.N + 1e-9; for (const e of sim.E) if (e <= B) c++; return c / sim.R; };
-function survivalInformed(M, N, b) {     // k acceptances ~ Bin(N, pmax); survive if N - alpha k <= bN
-  const p = M.pmax, kmin = Math.ceil((N - b * N - 1e-9) / M.alpha);
+function survivalInformed(M, N, b) {     // k acceptances ~ Bin(N, pmax of the true type); survive if N - alpha k <= bN
+  const kmin = Math.ceil((N - b * N - 1e-9) / M.alpha);
   let lf = [0]; for (let i = 1; i <= N; i++) lf[i] = lf[i - 1] + Math.log(i);
-  let s = 0;
-  for (let k = Math.max(0, kmin); k <= N; k++) s += Math.exp(lf[N] - lf[k] - lf[N - k] + k * Math.log(p) + (N - k) * Math.log1p(-p));
-  return Math.min(1, s);
+  let tot = 0;
+  for (const p of M.pmaxs) {
+    let s = 0;
+    for (let k = Math.max(0, kmin); k <= N; k++) s += Math.exp(lf[N] - lf[k] - lf[N - k] + k * Math.log(p) + (N - k) * Math.log1p(-p));
+    tot += Math.min(1, s) / M.pmaxs.length;
+  }
+  return tot;
 }
-if (typeof module !== 'undefined') module.exports = { sig, infoL, makeModel, Kof, Lam, Ka, nuOf, objective, makePolicy, simulate, survival, survivalInformed, mulberry32 };
+if (typeof module !== 'undefined') module.exports = { sig, infoL, infoRel, Phi, PhiInv, logitPhi, makeModel, makeTrade, asymHost, probitHost, gaussHost, allowanceSale, Kof, Lam, Ka, nuOf, objective, makePolicy, simulate, survival, survivalInformed, mulberry32 };
 
 </script>
 <script>
 const CLIMATE = {"T":[1.55,1.552,1.555,1.558,1.56,1.562,1.565,1.567,1.57,1.573,1.575,1.577,1.58,1.583,1.585,1.587,1.59,1.593,1.595,1.597,1.6,1.603,1.605,1.607,1.61,1.613,1.615,1.617,1.62,1.623,1.625,1.627,1.63,1.633,1.635,1.637,1.64,1.643,1.645,1.647,1.65,1.653,1.655,1.657,1.66,1.663,1.665,1.667,1.67,1.673,1.675,1.677,1.68,1.683,1.685,1.688,1.69,1.692,1.695,1.698,1.7,1.702,1.705,1.708,1.71,1.712,1.715,1.718,1.72,1.722,1.725,1.728,1.73,1.732,1.735,1.738,1.74,1.742,1.745,1.748,1.75,1.752,1.755,1.758,1.76,1.762,1.765,1.768,1.77,1.772,1.775,1.778,1.78,1.782,1.785,1.788,1.79,1.792,1.795,1.798,1.8,1.802,1.805,1.808,1.81,1.812,1.815,1.817,1.82,1.823,1.825,1.827,1.83,1.833,1.835,1.837,1.84,1.843,1.845,1.847,1.85,1.853,1.855,1.857,1.86,1.863,1.865,1.867,1.87,1.873,1.875,1.877,1.88,1.883,1.885,1.887,1.89,1.893,1.895,1.897,1.9,1.903,1.905,1.907,1.91,1.913,1.915,1.917,1.92,1.923,1.925,1.927,1.93,1.933,1.935,1.938,1.94,1.942,1.945,1.948,1.95],"T_lo":1.643,"T_hi":1.764,"oracle":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.953,0.953,0.953,0.953,0.953,0.953,0.999,0.999,0.999,0.999,0.999,0.999,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"bo":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.495,0.495,0.495,0.495,0.495,0.495,0.973,0.973,0.973,0.973,0.973,0.973,0.998,0.998,0.998,0.998,0.998,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"std14":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.48,0.48,0.48,0.48,0.48,0.48,0.972,0.972,0.972,0.972,0.972,0.972,0.998,0.998,0.998,0.998,0.998,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"std20":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.018,0.03,0.03,0.045,0.062,0.08,0.097,0.109,0.142,0.157,0.173,0.189,0.206,0.237,0.249,0.265,0.287,0.296,0.307,0.315,0.325,0.338,0.343,0.35,0.354,0.36,0.367,0.37,0.374,0.38,0.382,0.386,0.388,0.392,0.397,0.399,0.404,0.405,0.411,0.422,0.424,0.428,0.505,0.507,0.507,0.509,0.672,0.672,0.672,0.672,0.828,0.828,0.828,0.828,0.93,0.93,0.93,0.93,0.977,0.977,0.977,0.977,0.993,0.993,0.993,0.993,0.998,0.998,0.998,0.998,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"prag":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.002,0.005,0.005,0.009,0.017,0.019,0.028,0.031,0.048,0.06,0.067,0.08,0.089,0.111,0.124,0.135,0.157,0.167,0.178,0.187,0.197,0.212,0.219,0.226,0.232,0.239,0.248,0.252,0.257,0.263,0.266,0.269,0.271,0.273,0.277,0.278,0.28,0.282,0.284,0.298,0.298,0.3,0.421,0.422,0.422,0.422,0.624,0.624,0.624,0.624,0.808,0.808,0.808,0.808,0.921,0.921,0.921,0.921,0.973,0.973,0.973,0.973,0.993,0.993,0.993,0.993,0.998,0.998,0.998,0.998,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"erg20":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.477,0.477,0.477,0.477,0.477,0.973,0.973,0.973,0.973,0.973,0.973,0.998,0.998,0.998,0.998,0.998,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"tips":[{"code":"GrIS","central":1.5,"lo":0.8,"hi":3.0,"prag":0.479,"std20":0.489,"erg20":0.552,"oracle":0.558},{"code":"WAIS","central":1.5,"lo":1.0,"hi":3.0,"prag":0.526,"std20":0.538,"erg20":0.607,"oracle":0.614},{"code":"LABC","central":1.8,"lo":1.1,"hi":3.8,"prag":0.78,"std20":0.788,"erg20":0.84,"oracle":0.844},{"code":"REEF","central":1.5,"lo":1.0,"hi":2.0,"prag":0.134,"std20":0.149,"erg20":0.245,"oracle":0.255},{"code":"PFAT","central":1.5,"lo":1.0,"hi":2.3,"prag":0.299,"std20":0.314,"erg20":0.406,"oracle":0.415},{"code":"BARI","central":1.6,"lo":1.5,"hi":1.7,"prag":0.008,"std20":0.019,"erg20":0.127,"oracle":0.162},{"code":"GLCR","central":2.0,"lo":1.5,"hi":3.0,"prag":0.919,"std20":0.926,"erg20":0.97,"oracle":0.973}]};
 </script>
+<script src="vendor/katex/katex.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+const ALPHA = 0.5, VERSION = '1.5.0';
+
+// ------------------------------------------------------------------ words
+const I18N = {
+  en: {
+    app: 'Ignorance attractor explorer', sub: 'Companion to the Letter on ergodicity breaking of active inference in carbon trading',
+    trade: 'Trade', params: 'Parameters', install: 'Install app', dark: 'Dark mode', light: 'Light mode',
+    nPaths: 'Belief paths', nInfo: 'Information', nComp: 'Confounding contract', nPhase: 'Phase diagram', nBudget: 'Carbon budget', nClimate: 'Climate', nAbout: 'About',
+    nPathsS: 'Paths', nInfoS: 'Info', nCompS: 'Contract', nPhaseS: 'Phase', nBudgetS: 'Budget', nClimateS: 'Climate', nAboutS: 'About',
+    keys: 'Keys 1–7 switch modules.',
+    learning: 'learning', fragile: 'fragile trap', attractor: 'ignorance attractor', undef: 'not defined',
+    model: 'Model', close: 'Close', s0: 'Initial lean σ₀', N: 'Rounds N', jump: 'Precision', rerun: 'New sample', reset: 'Letter values', normal: 'Normal form', code: 'Code and data',
+    rPc: 'acceptance p<sub>c</sub>', rXc: 'confounding x<sub>c</sub>', rWc: 'confounded belief w<sub>c</sub>', rLs: 'spinodal λ<sub>s</sub>', rLc: 'critical λ<sub>c</sub>', rLa: 'attractor λ<sub>a</sub>',
+    rKi: 'pragmatic gain K<sub>∞</sub>', rK: 'loop gain K', rL: 'Lyapunov Λ', rNu: 'learning exponent ν', rPrag: 'pragmatic learned',
+    computing: 'Computing…', computed: 'Computed in {ms} ms, 800 agents of each kind.', undefTrade: 'This trade is not defined: {err}.', failed: 'Computation failed: {err}',
+    buyer: 'buyer', seller: 'seller', std: 'Standard {a}, λ = {l}', erg: 'Ergodic {a}, λ = {l}', learned: 'learned',
+    hPaths: 'Belief paths', lPaths: 'Each line is one simulated agent: the belief it assigns to the true cost type of its counterparty, round by round. The large number is the share of 800 agents whose belief exceeds 0.993 after the last round.',
+    pathsCap: 'Phase at λ = {l}: {ph}. The pragmatic agent, without epistemic value, learned in {p} of the runs.',
+    round: 'round <tspan font-style="italic">t</tspan>', beliefTrue: 'belief in the true type', information: 'information',
+    hInfo: 'The expected gain grows, the typical agent forgets',
+    infoTxt: '<p>The epistemic value is exactly the expected growth of the information <span class="tex" data-tex="\\mathcal I_t"></span> of the agent. Near the confounding contract the belief follows a random multiplicative map,</p><div class="eq tex" data-tex="\\delta\\ell_{t+1}=\\left[1+K\\,(a_t-p_{\\rm c})\\right]\\delta\\ell_t ,"></div><p>so the mean information grows at the ensemble rate <span class="tex" data-tex="\\ln[1+K^2p_{\\rm c}(1-p_{\\rm c})]"></span>, carried by a few lucky runs, while the information of the typical agent grows at the time-average rate <span class="tex" data-tex="2\\Lambda"></span>, with</p><div class="eq tex" data-tex="\\Lambda=p_{\\rm c}\\ln[1+K(1-p_{\\rm c})]+(1-p_{\\rm c})\\ln|1-Kp_{\\rm c}| ."></div><p id="fanTxt"></p>',
+    fanOn: 'At λ = {l}: K = {K}, ensemble rate {e} per round, time-average rate 2Λ = {t} per round.',
+    fanOff: 'At λ = {l} < λ<sub>c</sub> the standard {a} tests its counterparty at the confounded belief, and both agents learn.',
+    kMean: 'mean of standard agents', kCum: 'initial information plus collected epistemic value', kMedS: 'median, standard', kMedE: 'median, ergodic',
+    hComp: 'The confounding contract teaches nothing',
+    cxC: 'Both cost types accept the confounding contract <i>x</i><sub>c</sub> = {xc} with the same probability <i>p</i><sub>c</sub> = {pc} (dotted line), so the response carries no information. The {a} weighs it at the confounded belief <i>w</i><sub>c</sub> = {wc}, where these terms maximize the acceptance probability.',
+    cxS: 'Both cost types buy at the confounding price <i>x</i><sub>c</sub> = {xc} with the same probability <i>p</i><sub>c</sub> = {pc} (dotted line), so the response carries no information. The {a} weighs it at the confounded belief <i>w</i><sub>c</sub> = {wc}, where this price maximizes the expected revenue.',
+    compTxt: '<p>The standard agent minimizes <span class="tex" data-tex="G_w=-\\lambda R_w-I_w"></span>, with the pragmatic value <span class="tex" data-tex="R_w"></span>: the acceptance probability <span class="tex" data-tex="\\bar p_w"></span> in a contract, the expected revenue <span class="tex" data-tex="x\\bar p_w"></span> in the sale. Above the critical precision its choice at the confounded belief is the confounding contract. The ergodic agent replaces <span class="tex" data-tex="I_w"></span> by the expected growth of the logarithm of its information, measured from the confounded belief,</p><div class="eq tex" data-tex="I^{\\rm erg}_w(x)=\\mathbb E_{a\\mid x}\\ln\\mathcal I(q\')-\\ln\\mathcal I(q),"></div><p>which is minus infinity at the confounding contract, so it always tests its counterparty.</p>',
+    belief: 'Belief, log odds ℓ − ℓ<sub>c</sub>', gTxt: 'Optimal {w} at this belief: <span class="std">standard x = {s}</span>, <span class="erg">ergodic x = {e}</span>.', wTerms: 'terms', wPrice: 'price',
+    acceptance: 'acceptance', terms: 'terms <tspan font-style="italic">x</tspan>', price: 'price <tspan font-style="italic">x</tspan>',
+    kTp: 'type +, and G of the standard agent', kTm: 'type −', kMean2: 'mean p̄<sub>w</sub>', kGe: 'G of the ergodic agent',
+    hPhase: 'One phase diagram for every trade',
+    phaseTxt: '<p>The loop gain <span class="tex" data-tex="K"></span> and the acceptance probability <span class="tex" data-tex="p_{\\rm c}"></span> fix the Lyapunov exponent, whatever the trade. Blue is the ignorance attractor, red is learning. The boundary <span class="tex" data-tex="K_{\\rm a}(p_{\\rm c})"></span> is universal; below the dashed line <span class="tex" data-tex="1/p_{\\rm c}"></span> every refusal only shrinks the deviation.</p><p>Active inference sets the gain by a Curie–Weiss law in the epistemic temperature <span class="tex" data-tex="\\mathcal T=1/\\lambda"></span>,</p><div class="eq tex" data-tex="K=\\frac{K_\\infty\\mathcal T_{\\rm s}}{\\mathcal T_{\\rm s}-\\mathcal T},"></div><p>with the pragmatic gain <span class="tex" data-tex="K_\\infty"></span> and the spinodal <span class="tex" data-tex="\\mathcal T_{\\rm s}=1/\\lambda_{\\rm s}"></span> of each trade; every logit host has <span class="tex" data-tex="K_\\infty=\\lambda_{\\rm s}=1/(2p_{\\rm c}-1)"></span>, the dash-dotted line. Each marker is one trade at the current <span class="tex" data-tex="\\lambda"></span>; the vertical segment is the path of the selected trade from the critical precision down to <span class="tex" data-tex="K_\\infty"></span>.</p>',
+    probe0: 'Point at the diagram to read Λ and ν.', probeA: 'p<sub>c</sub> = {p}, K = {K}: Λ = {L}, ignorance attractor with ν = {n}.', probeL: 'p<sub>c</sub> = {p}, K = {K}: Λ = {L}, the belief leaves ignorance.',
+    hmLearn: 'learning, Λ > 0', hmAttr: 'attractor, ν = 1', kKa: 'K<sub>a</sub>', kInv: '1/p<sub>c</sub>', kKinf: '– · –  K<sub>∞</sub> of logit hosts',
+    accP: 'acceptance probability <tspan font-style="italic">p</tspan><tspan dy="4" font-size="10.5">c</tspan>', loopK: 'loop gain <tspan font-style="italic">K</tspan>',
+    thTrade: 'Trade', thPhase: 'phase at λ = {l}',
+    scope: 'The diagram holds for every repeated trade in which the counterparty\'s cost is private, its accept-or-reject response depends on that cost, some terms are accepted alike by both cost types, and the agent values the expected information gain. Exchange markets with public prices and many traders lie outside this class: there no single trader learns a counterparty\'s cost from its responses. Select a row to switch the trade.',
+    hBudget: 'Ignorance costs the carbon budget',
+    budgetTxt: '<p>A trapped buyer emits <span class="tex" data-tex="1-\\alpha p_{\\rm c}"></span> per round, a learning buyer <span class="tex" data-tex="1-\\alpha p_{\\max}"></span>. Inside the shaded window between the two, the budget lasts only if the buyer learns. Survival means that the cumulative emissions stay within <span class="tex" data-tex="bN"></span>.</p>',
+    svNote: 'The carbon budget belongs to abatement contracts. In the allowance sale the seller\'s pragmatic value is revenue, so the survival curves are not defined. Select a contract to see them.',
+    kInf: 'informed', kStd: 'standard', kErg: 'ergodic', kPrag: 'pragmatic', window: 'window', allowance: 'allowance <tspan font-style="italic">b</tspan> per round', survival: 'survival probability', precision: 'preference precision <tspan font-style="italic">λ</tspan>',
+    recompute: 'Recompute', swIdle: 'Survival in the middle of the window, for every precision.', swRun: 'Computing precision {i} of {n}…', swDone: 'Survival at b = {b}, the middle of the window.',
+    hClimate: 'At 1.7 °C, learning decides survival',
+    climTxt: '<p>One round is one year from 2026 to 2049; a round without trade emits 42.2 GtCO<sub>2</sub>. Abatement depths follow the median 2 °C and 1.5 °C pathways, and the remaining budgets of the Global Carbon Budget 2025 turn a warming level into an allowance. These curves are the stored simulations of the Letter, for its logit host.</p>',
+    warming: 'Warming level ΔT', warmAx: 'warming level <tspan font-style="italic">ΔT</tspan> (°C)',
+    dTtxt: 'Remaining budget {B} GtCO<sub>2</sub>, allowance b = {b}. Survival: <span class="erg">ergodic {e}</span>, Bayes-optimal {bo}, <span class="std">standard λ = 20 {s}</span>, <span class="prag">pragmatic {p}</span>.',
+    tipH: 'Avoiding tipping elements over the window', tipSub: '<span class="prag">pragmatic</span> against <span class="erg">ergodic, λ = 20</span>; thresholds of Armstrong McKay et al. (2022)',
+    kBo: 'Bayes-optimal', kStd14: 'standard, λ = 1.4', kStd20: 'standard, λ = 20', kErg20: 'ergodic, λ = 20',
+    tips: { GrIS: 'Greenland ice sheet', WAIS: 'West Antarctic ice sheet', LABC: 'Labrador Sea convection', REEF: 'Low-latitude coral reefs', PFAT: 'Boreal permafrost thaw', BARI: 'Barents Sea ice', GLCR: 'Mountain glaciers' },
+    hAbout: 'About this software',
+    aboutTxt: '<h2>What it computes</h2><p>Every curve is computed on this device from the model of the Letter and from the four further trades of its universality tests (Sec. S6 of the Supplemental Material). The agent updates its log odds by Bayes\' rule. Each policy is tabulated once per setting on 320 log-spaced deviations from the confounded belief, between 10<sup>−4</sup> and 40, by a global grid search over the terms followed by a golden-section refinement; below the grid the standard and pragmatic agents use the exact linear response on the confounding branch, and the ergodic agent keeps its test. Terms are stored as offsets from the confounding contract, so beliefs as close to it as 10<sup>−300</sup> stay exact.</p><p>The confounding contract, the confounded belief, the pragmatic gain and the spinodal of each trade follow from its acceptance curves and pragmatic value (Sec. S4), and the ergodic agent measures its information from the confounded belief (Sec. S5). The software reproduces the learning probabilities of the Letter, 0.25 for the standard buyer at λ = 20 and 0.11 for the pragmatic buyer, its survival probabilities in the budget window, the loop gains of Table S3 to within 5×10<sup>−4</sup>, and the values quoted in Sec. S6. The climate module shows the stored simulations of the Letter; the Bayes-optimal buyer needs dynamic programming over rounds, budgets and beliefs and appears only there.</p><h2>Where the theory applies</h2><p>The universal phase diagram holds for repeated trades in which the counterparty\'s cost is private, its accept-or-reject response depends on that cost, some terms are accepted alike by both cost types, and the agent values the expected information gain. Exchange markets with public prices and many traders lie outside this class.</p><h2>Install and offline use</h2><p>In Chrome or Edge, choose <i>Install app</i> at the top or in the address bar to keep the explorer as a desktop app; it then runs without a network connection. A Windows program is attached to each release of the code on GitHub.</p>',
+    citeH: 'How to cite', copy: 'Copy citation', copied: 'Copied.', copyFail: 'Select the text above to copy it.',
+    authors: 'Mingyue Ji, School of Automation, and Hui Xing, School of Physical Science and Technology, Northwestern Polytechnical University, Xi\'an, China.',
+    errs: {},
+  },
+  zh: {
+    app: '无知吸引子探索器', sub: '论文《碳交易中主动推理的遍历性破缺》的配套软件',
+    trade: '交易类型', params: '参数', install: '安装应用', dark: '深色模式', light: '浅色模式',
+    nPaths: '信念轨迹', nInfo: '信息增长', nComp: '混淆合约', nPhase: '普适相图', nBudget: '碳预算', nClimate: '气候校准', nAbout: '说明',
+    nPathsS: '轨迹', nInfoS: '信息', nCompS: '合约', nPhaseS: '相图', nBudgetS: '预算', nClimateS: '气候', nAboutS: '说明',
+    keys: '按数字键 1–7 切换模块。',
+    learning: '学习相', fragile: '脆弱陷阱', attractor: '无知吸引子', undef: '无定义',
+    model: '模型', close: '关闭', s0: '初始偏向 σ₀', N: '交易轮数 N', jump: '偏好精度', rerun: '重新抽样', reset: '恢复论文参数', normal: '标准型读数', code: '代码与数据',
+    rPc: '接受概率 p<sub>c</sub>', rXc: '混淆合约 x<sub>c</sub>', rWc: '混淆信念 w<sub>c</sub>', rLs: '旋节点 λ<sub>s</sub>', rLc: '临界精度 λ<sub>c</sub>', rLa: '吸引子起点 λ<sub>a</sub>',
+    rKi: '实用增益 K<sub>∞</sub>', rK: '回路增益 K', rL: '李雅普诺夫指数 Λ', rNu: '学习指数 ν', rPrag: '实用型学会比例',
+    computing: '计算中…', computed: '计算用时 {ms} 毫秒，每种交易者 800 个。', undefTrade: '该交易无定义：{err}。', failed: '计算失败：{err}',
+    buyer: '买方', seller: '卖方', std: '标准{a}，λ = {l}', erg: '遍历{a}，λ = {l}', learned: '学会',
+    hPaths: '信念轨迹', lPaths: '每条线是一个模拟交易者：它每一轮对交易对方真实成本类型的信念。大数字是 800 个交易者中最后一轮信念超过 0.993 的比例。',
+    pathsCap: 'λ = {l} 时处于{ph}。不计认知价值的实用型交易者学会的比例为 {p}。',
+    round: '轮次 <tspan font-style="italic">t</tspan>', beliefTrue: '对真实类型的信念', information: '信息量',
+    hInfo: '期望在增长，典型交易者却在遗忘',
+    infoTxt: '<p>认知价值恰好等于交易者信息量 <span class="tex" data-tex="\\mathcal I_t"></span> 的期望增长。在混淆合约附近，信念服从随机乘性映射</p><div class="eq tex" data-tex="\\delta\\ell_{t+1}=\\left[1+K\\,(a_t-p_{\\rm c})\\right]\\delta\\ell_t ,"></div><p>因此平均信息以系综速率 <span class="tex" data-tex="\\ln[1+K^2p_{\\rm c}(1-p_{\\rm c})]"></span> 增长，这一增长由少数幸运的轨迹撑起；典型交易者的信息却以时间平均速率 <span class="tex" data-tex="2\\Lambda"></span> 变化，其中</p><div class="eq tex" data-tex="\\Lambda=p_{\\rm c}\\ln[1+K(1-p_{\\rm c})]+(1-p_{\\rm c})\\ln|1-Kp_{\\rm c}| ."></div><p id="fanTxt"></p>',
+    fanOn: 'λ = {l} 时：K = {K}，系综速率每轮 {e}，时间平均速率 2Λ 每轮 {t}。',
+    fanOff: 'λ = {l} < λ<sub>c</sub> 时，标准{a}在混淆信念处就会试探对方，两种交易者都能学会。',
+    kMean: '标准交易者的平均值', kCum: '初始信息加累计认知价值', kMedS: '中位数，标准', kMedE: '中位数，遍历',
+    hComp: '混淆合约不提供任何信息',
+    cxC: '两种成本类型以相同的概率 <i>p</i><sub>c</sub> = {pc} 接受混淆合约 <i>x</i><sub>c</sub> = {xc}（虚线），所以对方的回应不含任何信息。{a}在混淆信念 <i>w</i><sub>c</sub> = {wc} 处考虑它，此时这一条款使接受概率最大。',
+    cxS: '两种成本类型以相同的概率 <i>p</i><sub>c</sub> = {pc} 在混淆价格 <i>x</i><sub>c</sub> = {xc} 处购买（虚线），所以对方的回应不含任何信息。{a}在混淆信念 <i>w</i><sub>c</sub> = {wc} 处考虑它，此时这一价格使期望收入最大。',
+    compTxt: '<p>标准交易者最小化 <span class="tex" data-tex="G_w=-\\lambda R_w-I_w"></span>，其中实用价值 <span class="tex" data-tex="R_w"></span> 在合约中是接受概率 <span class="tex" data-tex="\\bar p_w"></span>，在配额出售中是期望收入 <span class="tex" data-tex="x\\bar p_w"></span>。精度高于临界值时，它在混淆信念处的选择正是混淆合约。遍历交易者把 <span class="tex" data-tex="I_w"></span> 换成以混淆信念为参照的信息量对数的期望增长：</p><div class="eq tex" data-tex="I^{\\rm erg}_w(x)=\\mathbb E_{a\\mid x}\\ln\\mathcal I(q\')-\\ln\\mathcal I(q),"></div><p>它在混淆合约处为负无穷，因此遍历交易者总会试探对方。</p>',
+    belief: '信念（对数几率）ℓ − ℓ<sub>c</sub>', gTxt: '此信念下的最优{w}：<span class="std">标准 x = {s}</span>，<span class="erg">遍历 x = {e}</span>。', wTerms: '条款', wPrice: '价格',
+    acceptance: '接受概率', terms: '合约条款 <tspan font-style="italic">x</tspan>', price: '价格 <tspan font-style="italic">x</tspan>',
+    kTp: '类型 +，以及标准交易者的 G', kTm: '类型 −', kMean2: '平均 p̄<sub>w</sub>', kGe: '遍历交易者的 G',
+    hPhase: '所有交易共用一张相图',
+    phaseTxt: '<p>回路增益 <span class="tex" data-tex="K"></span> 与接受概率 <span class="tex" data-tex="p_{\\rm c}"></span> 决定李雅普诺夫指数，与交易类型无关。蓝色是无知吸引子，红色是学习。边界 <span class="tex" data-tex="K_{\\rm a}(p_{\\rm c})"></span> 是普适的；在虚线 <span class="tex" data-tex="1/p_{\\rm c}"></span> 下方，每次拒绝都只会缩小偏差。</p><p>主动推理按认知温度 <span class="tex" data-tex="\\mathcal T=1/\\lambda"></span> 的居里–外斯定律设定增益：</p><div class="eq tex" data-tex="K=\\frac{K_\\infty\\mathcal T_{\\rm s}}{\\mathcal T_{\\rm s}-\\mathcal T},"></div><p>其中实用增益 <span class="tex" data-tex="K_\\infty"></span> 与旋节点 <span class="tex" data-tex="\\mathcal T_{\\rm s}=1/\\lambda_{\\rm s}"></span> 由各交易自身决定；所有 logit 宿主都有 <span class="tex" data-tex="K_\\infty=\\lambda_{\\rm s}=1/(2p_{\\rm c}-1)"></span>，即点划线。每个符号是一种交易在当前 <span class="tex" data-tex="\\lambda"></span> 下的位置；竖线是所选交易从临界精度到 <span class="tex" data-tex="K_\\infty"></span> 的路径。</p>',
+    probe0: '把鼠标移到图上，读取该点的 Λ 和 ν。', probeA: 'p<sub>c</sub> = {p}，K = {K}：Λ = {L}，无知吸引子，ν = {n}。', probeL: 'p<sub>c</sub> = {p}，K = {K}：Λ = {L}，信念会离开无知状态。',
+    hmLearn: '学习，Λ > 0', hmAttr: '吸引子，ν = 1', kKa: 'K<sub>a</sub>', kInv: '1/p<sub>c</sub>', kKinf: '– · –  logit 宿主的 K<sub>∞</sub>',
+    accP: '接受概率 <tspan font-style="italic">p</tspan><tspan dy="4" font-size="10.5">c</tspan>', loopK: '回路增益 <tspan font-style="italic">K</tspan>',
+    thTrade: '交易', thPhase: 'λ = {l} 时的相',
+    scope: '这张相图适用于满足以下条件的所有重复交易：对方的成本是私有信息，它接受与否取决于成本，存在两种成本类型同样接受的条款，交易者按期望信息增益衡量学习的价值。价格公开、多人同时交易的交易所市场不属于这一类：在那里没有哪个交易者靠对方的接受或拒绝来了解其成本。点击表格中的一行即可切换交易。',
+    hBudget: '无知消耗碳预算',
+    budgetTxt: '<p>被困的买方每轮排放 <span class="tex" data-tex="1-\\alpha p_{\\rm c}"></span>，学会的买方每轮排放 <span class="tex" data-tex="1-\\alpha p_{\\max}"></span>。在两者之间的阴影窗口里，只有学会才能守住预算。存活指累计排放不超过 <span class="tex" data-tex="bN"></span>。</p>',
+    svNote: '碳预算只针对减排合约。配额出售中卖方的实用价值是收入，存活曲线没有定义。请选择一种合约查看。',
+    kInf: '知情', kStd: '标准', kErg: '遍历', kPrag: '实用', window: '窗口', allowance: '每轮配额 <tspan font-style="italic">b</tspan>', survival: '存活概率', precision: '偏好精度 <tspan font-style="italic">λ</tspan>',
+    recompute: '重新计算', swIdle: '窗口中点处，各精度下的存活概率。', swRun: '正在计算第 {i}/{n} 个精度…', swDone: 'b = {b}（窗口中点）处的存活概率。',
+    hClimate: '1.7 °C 时，能否学会决定存亡',
+    climTxt: '<p>一轮代表 2026 至 2049 年中的一年；不交易的一年排放 42.2 GtCO<sub>2</sub>。减排深度取 2 °C 与 1.5 °C 路径的中位数，《全球碳预算 2025》的剩余预算把升温水平换算为配额。这些曲线是论文存储的模拟结果，对应文中的 logit 宿主。</p>',
+    warming: '升温水平 ΔT', warmAx: '升温水平 <tspan font-style="italic">ΔT</tspan>（°C）',
+    dTtxt: '剩余预算 {B} GtCO<sub>2</sub>，配额 b = {b}。存活概率：<span class="erg">遍历 {e}</span>，贝叶斯最优 {bo}，<span class="std">标准 λ = 20 {s}</span>，<span class="prag">实用 {p}</span>。',
+    tipH: '窗口内避免触发临界要素的概率', tipSub: '<span class="prag">实用型</span>对比<span class="erg">遍历型（λ = 20）</span>；阈值取自 Armstrong McKay 等（2022）',
+    kBo: '贝叶斯最优', kStd14: '标准，λ = 1.4', kStd20: '标准，λ = 20', kErg20: '遍历，λ = 20',
+    tips: { GrIS: '格陵兰冰盖', WAIS: '西南极冰盖', LABC: '拉布拉多海对流', REEF: '低纬度珊瑚礁', PFAT: '北方多年冻土融化', BARI: '巴伦支海海冰', GLCR: '山地冰川' },
+    hAbout: '关于本软件',
+    aboutTxt: '<h2>计算内容</h2><p>所有曲线都在本机上现场计算，模型是论文中的模型，以及补充材料 S6 节普适性检验中的另外四种交易。交易者按贝叶斯规则更新对数几率。每种设置下，各交易者的策略在偏离混淆信念 10<sup>−4</sup> 到 40 之间的 320 个对数间隔点上制表，先对条款做全局网格搜索，再用黄金分割精化；网格以下，标准交易者和实用交易者使用混淆分支上精确的线性响应，遍历交易者保持试探。条款以相对混淆合约的偏移存储，因此即使信念离混淆点只有 10<sup>−300</sup>，计算仍然精确。</p><p>每种交易的混淆合约、混淆信念、实用增益和旋节点由其接受曲线和实用价值求出（S4 节），遍历交易者以混淆信念为参照度量信息（S5 节）。本软件复现了论文的学习概率（λ = 20 的标准买方 0.25，实用买方 0.11）、预算窗口内的存活概率、表 S3 的回路增益（偏差不超过 5×10<sup>−4</sup>）以及 S6 节引用的数值。气候模块显示论文存储的模拟结果；贝叶斯最优买方需要对轮次、预算和信念做动态规划，只出现在该模块中。</p><h2>适用范围</h2><p>普适相图适用于以下重复交易：对方的成本是私有信息，它接受与否取决于成本，存在两种成本类型同样接受的条款，交易者按期望信息增益衡量学习的价值。价格公开、多人同时交易的交易所市场不属于这一类。</p><h2>安装与离线使用</h2><p>在 Chrome 或 Edge 中，点击页面顶部或地址栏中的“安装应用”，即可把本软件安装为桌面应用，之后无需联网也能使用。GitHub 上每个代码版本的发布页都附有 Windows 程序。</p>',
+    citeH: '引用方式', copy: '复制引用', copied: '已复制。', copyFail: '请选中上方文字后复制。',
+    authors: 'Mingyue Ji（西北工业大学自动化学院）与 Hui Xing（西北工业大学物理科学与技术学院），中国西安。',
+    errs: { 'the two types never accept the same terms': '两种类型没有同样接受的条款', 'no belief makes the confounding contract pragmatically optimal': '没有任何信念使混淆合约成为实用最优',
+      'the confounding contract is not a pragmatic optimum': '混淆合约不是实用最优点', 'acceptance at the preferred terms would exceed 1': '偏好条款处的接受概率将超过 1' },
+  },
+};
+const TRADE_WORDS = {
+  en: {
+    letter: ['Abatement contract, logit host (Letter)', 'logit host (Letter)', 'The host of the Letter: each cost type accepts terms near its preferred terms with logit probability, Eq. (1); both accept the compromise alike.'],
+    asym: ['Abatement contract, asymmetric host', 'asymmetric host', 'The two cost types differ in response precision and tolerance, so the confounding contract and the confounded belief move away from 1/2.'],
+    probit: ['Abatement contract, probit host', 'probit host', 'The logistic acceptance of the Letter is replaced by the normal distribution function.'],
+    gauss: ['Abatement contract, Gaussian acceptance', 'Gaussian acceptance', 'Acceptance falls off as a Gaussian of the distance to the preferred terms. For wide acceptance the pragmatic gain exceeds K<sub>a</sub>, and no precision traps the buyer.'],
+    sale: ['Posted-price allowance sale', 'allowance sale', 'A seller of allowances posts a price; a counterparty with high or low abatement cost buys with logit probability. The pragmatic value is the expected revenue.'],
+    p: { G: 'Response precision', r: 'Tolerance', D: 'Spread of preferred terms', Gp: 'Precision of type +', Gm: 'Precision of type −', rp: 'Tolerance of type +', rm: 'Tolerance of type −', c: 'Response precision', pc: 'Acceptance of the compromise', s: 'Width of acceptance', Hp: 'Price sensitivity, high cost', Hm: 'Price sensitivity, low cost', xc: 'Confounding price', ppc: 'Purchase probability at x<sub>c</sub>' },
+  },
+  zh: {
+    letter: ['减排合约，logit 宿主（论文）', 'logit 宿主（论文）', '论文中的宿主：每种成本类型以 logit 概率接受接近其偏好条款的合约（式 1），两种类型同样接受折中条款。'],
+    asym: ['减排合约，非对称宿主', '非对称宿主', '两种成本类型的响应精度和容忍度不同，混淆合约和混淆信念都偏离 1/2。'],
+    probit: ['减排合约，probit 宿主', 'probit 宿主', '把论文中的 logistic 接受函数换成正态分布函数。'],
+    gauss: ['减排合约，Gaussian 接受曲线', 'Gaussian 接受曲线', '接受概率随与偏好条款的距离按高斯形式下降。接受范围较宽时实用增益超过 K<sub>a</sub>，任何精度都困不住买方。'],
+    sale: ['配额定价出售', '配额定价出售', '配额卖方报出价格，高减排成本或低减排成本的对方按 logit 概率购买。实用价值是期望收入。'],
+    p: { G: '响应精度', r: '容忍度', D: '偏好条款间距', Gp: '类型 + 的精度', Gm: '类型 − 的精度', rp: '类型 + 的容忍度', rm: '类型 − 的容忍度', c: '响应精度', pc: '折中条款的接受概率', s: '接受宽度', Hp: '价格敏感度（高成本）', Hm: '价格敏感度（低成本）', xc: '混淆价格', ppc: 'x<sub>c</sub> 处的购买概率' },
+  },
+};
+let LANG = store.get('aif.lang') || ((navigator.language || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+const t = (k, v = {}) => { let s = I18N[LANG][k] ?? I18N.en[k] ?? k; for (const [a, b] of Object.entries(v)) s = s.split('{' + a + '}').join(b); return s; };
+
+// ------------------------------------------------------------------ trades
+// params: [key, word key, symbol, min, max, step, default]
+const TRADES = {
+  letter: { mark: 'o', sym: '○', agent: 'buyer', sale: false, params: [['G', 'G', 'Γ', 6, 60, 1, 20], ['r', 'r', 'r', 0.15, 0.45, 0.005, 0.31], ['D', 'D', 'Δ', 0.2, 0.6, 0.01, 0.4]], make: p => makeModel(p.G, p.r, p.D, ALPHA) },
+  asym: { mark: 's', sym: '□', agent: 'buyer', sale: false, params: [['Gp', 'Gp', 'Γ<sub>+</sub>', 6, 60, 1, 14], ['Gm', 'Gm', 'Γ<sub>−</sub>', 6, 60, 1, 20], ['rp', 'rp', 'r<sub>+</sub>', 0.15, 0.45, 0.005, 0.33], ['rm', 'rm', 'r<sub>−</sub>', 0.15, 0.45, 0.005, 0.31], ['D', 'D', 'Δ', 0.2, 0.6, 0.01, 0.4]], make: p => asymHost(p.Gp, p.Gm, p.rp, p.rm, p.D) },
+  probit: { mark: 't', sym: '△', agent: 'buyer', sale: false, params: [['c', 'c', 'Γ', 6, 60, 1, 20], ['D', 'D', 'Δ', 0.2, 0.6, 0.01, 0.4], ['pc', 'pc', 'p<sub>c</sub>', 0.55, 0.99, 0.005, 0.95]], make: p => probitHost(p.c, p.D, p.pc) },
+  gauss: { mark: 'v', sym: '▽', agent: 'buyer', sale: false, params: [['s', 's', 'σ<sub>G</sub>', 0.3, 1, 0.01, 0.5], ['D', 'D', 'Δ', 0.2, 0.6, 0.01, 0.4], ['pc', 'pc', 'p<sub>c</sub>', 0.55, 0.99, 0.005, 0.9]], make: p => gaussHost(p.s, p.D, p.pc) },
+  sale: { mark: 'd', sym: '◇', agent: 'seller', sale: true, params: [['Gp', 'Hp', 'Γ<sub>+</sub>', 5, 60, 1, 20], ['Gm', 'Hm', 'Γ<sub>−</sub>', 20, 200, 1, 100], ['xc', 'xc', 'x<sub>c</sub>', 0.1, 0.6, 0.005, 0.3], ['pc', 'ppc', 'p<sub>c</sub>', 0.55, 0.99, 0.005, 0.9]], make: p => allowanceSale(p.Gp, p.Gm, p.xc, p.pc) },
+};
+const ORDER = ['letter', 'asym', 'probit', 'gauss', 'sale'];
+const tw = (k, i) => TRADE_WORDS[LANG][k][i];
+const defaults = () => Object.fromEntries(ORDER.map(k => [k, Object.fromEntries(TRADES[k].params.map(q => [q[0], q[6]]))]));
+const LETTER = { lam: 20, s0: 0.1, N: 200 };
+const st = Object.assign({ seed: 1, bel: 0, trade: 'letter', par: defaults(), view: 'paths' }, LETTER);
 const fmt = (v, d = 3) => !isFinite(v) ? '∞' : Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(1).replace('e', '×10^').replace('+', '') : (+v.toFixed(d)).toString();
 const pct = v => Math.round(100 * v) + '%';
-const ALPHA = 0.5;
-const LETTER = { lam: 20, s0: 0.1, N: 200, G: 20, r: 0.31, D: 0.4 };
-const st = Object.assign({ seed: 1, bel: 0 }, LETTER);
-// slider mappings
 const lamFromS = s => 0.5 * Math.pow(2000, s / 1000), sFromLam = l => Math.round(1000 * Math.log(l / 0.5) / Math.log(2000));
 const s0FromS = s => 1e-6 * Math.pow(1e6, s / 1000), sFromS0 = v => Math.round(1000 * Math.log(v / 1e-6) / Math.log(1e6));
+const agentWord = () => t(TRADES[st.trade].agent);
+const errWord = e => { if (LANG !== 'zh' || !e) return e; for (const [k, v] of Object.entries(I18N.zh.errs)) if (e.startsWith(k)) return v + e.slice(k.length); return e; };
 
 // ------------------------------------------------------------------ small SVG chart
 const charts = new Map();
@@ -423,6 +798,14 @@ function tickLabel(v, log) {
   if (log) { const k = Math.round(Math.log10(v)); return Math.abs(k) <= 2 ? String(+v.toPrecision(3)) : `10<tspan dy="-6" font-size="10.5">${k}</tspan>`; }
   return String(+v.toPrecision(6));
 }
+function mark(X, Y, r, shape, fill, stroke, w) {
+  const a = `fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"`;
+  if (shape === 's') return `<rect x="${X - 0.85 * r}" y="${Y - 0.85 * r}" width="${1.7 * r}" height="${1.7 * r}" ${a}/>`;
+  if (shape === 'd') return `<path d="M${X},${Y - 1.25 * r}L${X + 1.25 * r},${Y}L${X},${Y + 1.25 * r}L${X - 1.25 * r},${Y}Z" ${a}/>`;
+  if (shape === 't') return `<path d="M${X},${Y - 1.2 * r}L${X + 1.05 * r},${Y + 0.7 * r}L${X - 1.05 * r},${Y + 0.7 * r}Z" ${a}/>`;
+  if (shape === 'v') return `<path d="M${X},${Y + 1.2 * r}L${X + 1.05 * r},${Y - 0.7 * r}L${X - 1.05 * r},${Y - 0.7 * r}Z" ${a}/>`;
+  return `<circle cx="${X}" cy="${Y}" r="${r}" ${a}/>`;
+}
 function draw(svg, c) {
   const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
   const narrow = W < 420;
@@ -430,7 +813,7 @@ function draw(svg, c) {
   const pw = W - m.l - m.r, ph = H - m.t - m.b;
   const sx = scale(c.x, c.xlog, m.l, m.l + pw), sy = scale(c.y, c.ylog, m.t + ph, m.t);
   const id = svg.id + 'clip';
-  let s = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs><g clip-path="url(#${id})">`;
+  let s = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="var(--sheet)"/><g clip-path="url(#${id})">`;
   if (c.image) s += `<image href="${c.image}" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" preserveAspectRatio="none"/>`;
   for (const sp of c.spans || []) { const cl = v => Math.max(m.l, Math.min(m.l + pw, v)), x0 = cl(sx(sp[0])), x1 = cl(sx(sp[1])); s += `<rect x="${Math.min(x0, x1)}" y="${m.t}" width="${Math.abs(x1 - x0)}" height="${ph}" fill="${sp[2]}"/>`; }
   for (const bd of c.bands || []) {
@@ -451,16 +834,12 @@ function draw(svg, c) {
     s += `<path d="${d}" fill="none" stroke="${ln.color}" stroke-width="${ln.w || 1.6}" stroke-dasharray="${ln.dash || ''}" opacity="${ln.op ?? 1}" stroke-linejoin="round"/>`;
     if (ln.mark) for (let i = ln.off || 0; i < ln.x.length; i += ln.every || 1) {
       const yv = ln.y[i]; if (!isFinite(yv) || (c.ylog && yv <= 0)) continue;
-      const X = sx(ln.x[i]), Y = sy(yv), r = 3.6, f = ln.fill || 'var(--bg)';
-      s += ln.mark === 's' ? `<rect x="${X - r}" y="${Y - r}" width="${2 * r}" height="${2 * r}" fill="${f}" stroke="${ln.color}" stroke-width="1.4"/>`
-        : ln.mark === 'd' ? `<path d="M${X},${Y - r - 1}L${X + r + 1},${Y}L${X},${Y + r + 1}L${X - r - 1},${Y}Z" fill="${ln.color}"/>`
-          : `<circle cx="${X}" cy="${Y}" r="${r}" fill="${f}" stroke="${ln.color}" stroke-width="1.4"/>`;
+      s += mark(sx(ln.x[i]), sy(yv), 3.6, ln.mark, ln.mark === 'd' ? ln.color : (ln.fill || 'var(--sheet)'), ln.color, 1.4);
     }
   }
-  for (const p of c.points || []) s += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.r || 5}" fill="${p.fill || 'none'}" stroke="${p.color || 'var(--ink)'}" stroke-width="${p.w || 2}"/>`;
+  for (const p of c.points || []) s += mark(sx(p.x), sy(p.y), p.r || 5, p.shape, p.fill || 'none', p.color || 'var(--ink)', p.w || 2);
   s += '</g>';
-  for (const t of c.texts || []) s += `<text x="${sx(t.x) + (t.dx || 0)}" y="${sy(t.y) + (t.dy || 0)}" text-anchor="${t.a || 'start'}" style="fill:${t.color || 'var(--ink)'};paint-order:stroke;stroke:${t.halo === false ? 'none' : 'var(--bg)'};stroke-width:4px">${t.t}</text>`;
-  // frame and ticks, inward as in the Letter
+  for (const tx of c.texts || []) s += `<text x="${sx(tx.x) + (tx.dx || 0)}" y="${sy(tx.y) + (tx.dy || 0)}" text-anchor="${tx.a || 'start'}" style="fill:${tx.color || 'var(--ink)'};paint-order:stroke;stroke:${tx.halo === false ? 'none' : 'var(--sheet)'};stroke-width:4px">${tx.t}</text>`;
   s += `<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--ink)" stroke-width="0.9"/>`;
   const xt = c.xticks || ticks(c.x, c.xlog, narrow ? 3 : 5), yt = c.yticks || ticks(c.y, c.ylog, 4);
   for (const v of xt) { const X = sx(v); if (X < m.l - 0.5 || X > m.l + pw + 0.5) continue; s += `<line x1="${X}" x2="${X}" y1="${m.t + ph}" y2="${m.t + ph - 5}" stroke="var(--ink)"/><line x1="${X}" x2="${X}" y1="${m.t}" y2="${m.t + 5}" stroke="var(--ink)"/><text class="tk" x="${X}" y="${m.t + ph + 17}" text-anchor="middle">${tickLabel(v, c.xlog)}</text>`; }
@@ -472,15 +851,15 @@ function draw(svg, c) {
 }
 
 // ------------------------------------------------------------------ computation
-let M, pol = {}, sim = {}, fan = {}, sweepRes = null, busy = false, pending = false;
-function phaseOf(lam) {
-  if (!(M.pc > 0.5)) return ['No compromise: p<sub>c</sub> ≤ 1/2', 'var(--win)'];
-  if (lam < M.lamc) return ['Learning phase: λ < λ<sub>c</sub>', 'color-mix(in srgb,var(--erg) 18%,var(--bg))'];
-  if (lam < M.lama) return ['Fragile trap: λ<sub>c</sub> < λ < λ<sub>a</sub>', 'var(--win)'];
-  return ['Ignorance attractor: λ > λ<sub>a</sub>', 'color-mix(in srgb,var(--std) 20%,var(--bg))'];
-}
+let M, ALL = {}, pol = {}, sim = {}, fan = {}, sweepRes = null, busy = false, pending = false, okNow = false, tCompute = 0;
+const cacheM = new Map();
+function modelOf(k) { const key = k + JSON.stringify(st.par[k]); if (!cacheM.has(key)) cacheM.set(key, TRADES[k].make(st.par[k])); return cacheM.get(key); }
+const Kat = (Mx, lam) => Mx.ok && lam >= Mx.lamc ? Mx.K(lam) : NaN;
+const phaseKey = (Mx, lam) => !Mx.ok ? 'undef' : lam < Mx.lamc ? 'learning' : lam < Mx.lama ? 'fragile' : 'attractor';
 function compute() {
-  M = makeModel(st.G, st.r, st.D, ALPHA);
+  for (const k of ORDER) ALL[k] = modelOf(k);
+  M = ALL[st.trade];
+  if (!M.ok) return false;
   pol.std = makePolicy(M, 'std', st.lam); pol.erg = makePolicy(M, 'erg', st.lam); pol.prag = makePolicy(M, 'prag', 1);
   const o = { runs: 800, N: st.N, s0: st.s0, paths: 60 };
   sim.std = simulate(M, pol.std, Object.assign({ seed: st.seed * 7 + 1 }, o));
@@ -489,92 +868,93 @@ function compute() {
   const f = { runs: 2500, N: 150, l0: 1e-3, info: true };
   fan.std = simulate(M, pol.std, Object.assign({ seed: st.seed * 7 + 4 }, f));
   fan.erg = simulate(M, pol.erg, Object.assign({ seed: st.seed * 7 + 5 }, f));
+  return true;
 }
+function setStatus() { $('status').innerHTML = busy ? t('computing') : okNow ? t('computed', { ms: tCompute }) : M ? t('undefTrade', { err: errWord(M.err) }) : ''; }
 function schedule() {
   if (busy) { pending = true; return; }
-  busy = true; $('status').textContent = 'Computing…';
+  busy = true; setStatus();
   requestAnimationFrame(() => setTimeout(() => {
     const t0 = performance.now();
-    try { compute(); render(); $('status').textContent = `Computed in ${Math.round(performance.now() - t0)} ms.`; runSweep(); }
-    catch (err) { $('status').textContent = 'Computation failed: ' + err.message; }
-    busy = false;
+    try { okNow = compute(); tCompute = Math.round(performance.now() - t0); busy = false; render(); if (okNow && M.budget) runSweep(); }
+    catch (err) { busy = false; okNow = false; $('status').textContent = t('failed', { err: err.message }); }
+    setStatus();
     if (pending) { pending = false; schedule(); }
   }, 0));
 }
 let deb;
-const later = () => { clearTimeout(deb); deb = setTimeout(schedule, 180); };
+const later = () => { clearTimeout(deb); deb = setTimeout(schedule, 160); };
 
 // ------------------------------------------------------------------ rendering
 function render() {
-  syncLabels();
-  const [ph, bg] = phaseOf(st.lam);
-  $('phase').innerHTML = ph; $('phase').style.background = bg;
-  renderPaths(); renderRead(); renderFan(); renderG(); renderPhase(); renderSurvB(); renderSweep();
+  syncLabels(); renderRuler(); renderRead(); renderPhase(); renderUni();
+  if (!okNow) return;
+  renderPaths(); renderFan(); renderG(); renderSurvB(); renderSweep();
+}
+function renderRuler() {
+  const P = v => Math.max(0, Math.min(100, 100 * Math.log(v / 0.5) / Math.log(2000)));
+  const k = phaseKey(M, st.lam);
+  $('phase').className = 'phase ' + k; $('phase').textContent = t(k);
+  if (!M.ok) { $('rtrack').style.background = 'var(--tf)'; $('rticks').innerHTML = ''; return; }
+  const c = P(M.lamc), a = P(Math.max(M.lama, M.lamc));
+  $('rtrack').style.background = `linear-gradient(90deg,#f5d9d8 0 ${c}%,#e3e7ed ${c}% ${a}%,#d6e4f2 ${a}% 100%)`;
+  const tk = [];
+  if (isFinite(M.lams) && M.lams > 0.5) tk.push([P(M.lams), 'λ<sub>s</sub>', 'up']);
+  if (isFinite(M.lamc)) tk.push([c, 'λ<sub>c</sub>', 'dn']);
+  if (isFinite(M.lama) && M.lama > M.lamc && M.lama < 1000) tk.push([P(M.lama), 'λ<sub>a</sub>', 'dn']);
+  $('rticks').innerHTML = tk.map(([x, l, cls]) => `<i style="left:${x}%"></i><span class="${cls}" style="left:${x}%">${l}</span>`).join('');
 }
 function learnedShare(s) { let c = 0; for (const v of s.learned) c += v; return c / s.R; }
 function renderPaths() {
   for (const [k, svg, lab, ttl, col] of [['std', $('pStd'), $('lStd'), $('tStd'), 'var(--std)'], ['erg', $('pErg'), $('lErg'), $('tErg'), 'var(--erg)']]) {
     const s = sim[k], x = Array.from({ length: s.N + 1 }, (_, i) => i);
     lab.textContent = pct(learnedShare(s));
-    ttl.textContent = (k === 'std' ? 'Standard buyer, λ = ' : 'Ergodic buyer, λ = ') + fmt(st.lam, 2);
-    chart(svg, {
-      x: [0, s.N], y: [-0.03, 1.03], m: { l: 44, b: 38, t: 8, r: 15 }, yticks: [0, 0.5, 1],
-      xlabel: 'round <tspan font-style="italic">t</tspan>', ylabel: 'belief in the true type',
-      lines: s.paths.map(p => ({ x, y: Array.from(p), color: col, w: 1.1, op: 0.28 })),
-    });
+    ttl.textContent = t(k, { a: agentWord(), l: fmt(st.lam, 2) });
+    chart(svg, { x: [0, s.N], y: [-0.03, 1.03], m: { l: 44, b: 38, t: 8, r: 15 }, yticks: [0, 0.5, 1], xlabel: t('round'), ylabel: t('beliefTrue'),
+      lines: s.paths.map(p => ({ x, y: Array.from(p), color: col, w: 1.1, op: 0.28 })) });
   }
+  $('pathsCap').innerHTML = t('pathsCap', { l: fmt(st.lam, 2), ph: t(phaseKey(M, st.lam)), p: pct(learnedShare(sim.prag)) });
 }
 function renderRead() {
-  const K = st.lam >= M.lamc ? Kof(st.lam, M.pc) : NaN;
-  const L = isFinite(K) ? Lam(K, M.pc) : NaN, nu = isFinite(K) ? nuOf(K, M.pc) : NaN;
-  const cells = [['acceptance <i>p</i><sub>c</sub>', fmt(M.pc, 4)], ['spinodal <i>λ</i><sub>s</sub>', fmt(M.lams, 3)], ['critical <i>λ</i><sub>c</sub>', fmt(M.lamc, 3)],
-  ['attractor <i>λ</i><sub>a</sub>', fmt(M.lama, 3)], ['loop gain <i>K</i>', isFinite(K) ? fmt(K, 4) : '—'], ['Lyapunov <i>Λ</i>', isFinite(L) ? fmt(L, 4) : '—'],
-  ['learning exp. <i>ν</i>', isFinite(nu) && nu > 0 ? fmt(nu, 3) : '—'], ['pragmatic learned', pct(learnedShare(sim.prag))]];
-  $('read').innerHTML = cells.map(([a, b]) => `<div><span>${a}</span><b class="num">${b}</b></div>`).join('');
+  if (!M.ok) { $('read').innerHTML = ''; return; }
+  const K = Kat(M, st.lam), L = isFinite(K) ? Lam(K, M.pc) : NaN, nu = isFinite(K) ? nuOf(K, M.pc) : NaN;
+  const cells = [['rPc', fmt(M.pc, 4)], ['rXc', fmt(M.xc, 3)], ['rWc', fmt(M.wc, 3)], ['rLs', fmt(M.lams, 3)], ['rLc', fmt(M.lamc, 3)], ['rLa', fmt(M.lama, 3)],
+    ['rKi', fmt(M.Kinf, 3)], ['rK', isFinite(K) ? fmt(K, 4) : '—'], ['rL', isFinite(L) ? fmt(L, 4) : '—'], ['rNu', isFinite(nu) && nu > 0 ? fmt(nu, 3) : '—'], ['rPrag', okNow && sim.prag ? pct(learnedShare(sim.prag)) : '—']];
+  $('read').innerHTML = cells.map(([a, b]) => `<dt>${t(a)}</dt><dd>${b}</dd>`).join('');
 }
-function quant(s, t, q) { const a = Array.from(s.info.subarray(t * s.R, (t + 1) * s.R)).sort((x, y) => x - y); return q.map(v => a[Math.min(a.length - 1, Math.floor(v * a.length))]); }
+function quant(s, tt, q) { const a = Array.from(s.info.subarray(tt * s.R, (tt + 1) * s.R)).sort((x, y) => x - y); return q.map(v => a[Math.min(a.length - 1, Math.floor(v * a.length))]); }
 function renderFan() {
   const T = 150, x = [], q = { 5: [], 25: [], 50: [], 75: [], 95: [] }, mean = [], qe = [];
-  for (let t = 0; t <= T; t++) {
-    x.push(t); const v = quant(fan.std, t, [0.05, 0.25, 0.5, 0.75, 0.95]);
+  for (let i = 0; i <= T; i++) {
+    x.push(i); const v = quant(fan.std, i, [0.05, 0.25, 0.5, 0.75, 0.95]);
     q[5].push(v[0]); q[25].push(v[1]); q[50].push(v[2]); q[75].push(v[3]); q[95].push(v[4]);
-    let s = 0; for (let k = 0; k < fan.std.R; k++) s += fan.std.info[t * fan.std.R + k]; mean.push(s / fan.std.R);
-    qe.push(quant(fan.erg, t, [0.5])[0]);
+    let s = 0; for (let k = 0; k < fan.std.R; k++) s += fan.std.info[i * fan.std.R + k]; mean.push(s / fan.std.R);
+    qe.push(quant(fan.erg, i, [0.5])[0]);
   }
-  const floor = 1e-30, fl = a => a.map(v => Math.max(v, floor));
-  const K = st.lam >= M.lamc ? Kof(st.lam, M.pc) : NaN;
-  const txt = isFinite(K) ? `At λ = ${fmt(st.lam, 2)}: K = ${fmt(K, 4)}, ensemble rate ${fmt(Math.log(1 + K * K * M.pc * (1 - M.pc)), 4)} per round, time-average rate 2Λ = ${fmt(2 * Lam(K, M.pc), 4)} per round.`
-    : `At λ = ${fmt(st.lam, 2)} < λc the standard buyer tests the host at ignorance and both buyers learn.`;
-  $('fanTxt').textContent = txt;
-  chart($('fan'), {
-    x: [0, T], y: [1e-24, 10], ylog: true, m: { l: 52 }, xlabel: 'round <tspan font-style="italic">t</tspan>', ylabel: 'information',
+  const fl = a => a.map(v => Math.max(v, 1e-30)), K = Kat(M, st.lam), el = $('fanTxt');
+  if (el) el.innerHTML = isFinite(K) ? t('fanOn', { l: fmt(st.lam, 2), K: fmt(K, 4), e: fmt(Math.log(1 + K * K * M.pc * (1 - M.pc)), 4), t: fmt(2 * Lam(K, M.pc), 4) }) : t('fanOff', { l: fmt(st.lam, 2), a: agentWord() });
+  chart($('fan'), { x: [0, T], y: [1e-24, 10], ylog: true, m: { l: 52 }, xlabel: t('round'), ylabel: t('information'),
     bands: [{ x, lo: fl(q[5]), hi: fl(q[95]), color: 'var(--std)', op: 0.12 }, { x, lo: fl(q[25]), hi: fl(q[75]), color: 'var(--std)', op: 0.2 }],
     lines: [{ x, y: mean, color: 'var(--mut)', w: 3.4, op: 0.55 }, { x, y: Array.from(fan.std.cumI), color: 'var(--ink)', w: 1.2, dash: '5 4' },
-    { x, y: q[50], color: 'var(--std)', w: 1.8, mark: 'o', every: 15 }, { x, y: qe, color: 'var(--erg)', w: 1.8, mark: 's', every: 15, off: 7 }],
-  });
+      { x, y: q[50], color: 'var(--std)', w: 1.8, mark: 'o', every: 15 }, { x, y: qe, color: 'var(--erg)', w: 1.8, mark: 's', every: 15, off: 7 }] });
 }
 function renderG() {
-  const l = st.bel, w = sig(l), xs = [], pp = [], pm = [], pb = [], gs = [], ge = [];
+  const l = M.lc + st.bel, w = sig(l), xs = [], pp = [], pm = [], pb = [], gs = [], ge = [];
   const fS = objective(M, 'std', st.lam, l), fE = objective(M, 'erg', st.lam, l);
-  for (let i = 0; i <= 800; i++) {
-    const y = -0.5 + i / 800, [up, um] = M.u(y); xs.push(y + 0.5); pp.push(sig(up)); pm.push(sig(um)); pb.push(w * sig(up) + (1 - w) * sig(um));
-    gs.push(fS(y)); ge.push(fE(y));
-  }
-  const ms = Math.min(...gs.filter(isFinite)), me = Math.min(...ge.filter(isFinite));
-  const one = () => 0.9, ys = pol.std(l, one), ye = pol.erg(l, one);
-  const gap = (g, m0) => g.map(v => v - m0);
-  const top = Math.max(2, 1.4 * Math.max(fS(M.D / 2) - ms, fS(-M.D / 2) - ms));
-  chart($('acc'), { x: [0, 1], y: [0, 1.05], m: { l: 50, b: 26, t: 6 }, yticks: [0, 0.5, 1], xticks: [0, 0.25, 0.5, 0.75, 1],
-    lines: [{ x: xs, y: pp, color: 'var(--std)', w: 1.8 }, { x: xs, y: pm, color: 'var(--prag)', w: 1.8, dash: '6 3' }, { x: xs, y: pb, color: 'var(--mut)', w: 1.3, dash: '2 3' }],
-    texts: [{ x: 0.95, y: 0.8, t: '<tspan font-style="italic">p</tspan><tspan dy="4" font-size="10.5">+</tspan>', a: 'end', color: 'var(--std)' }, { x: 0.05, y: 0.8, t: '<tspan font-style="italic">p</tspan><tspan dy="4" font-size="10.5">−</tspan>', a: 'start', color: 'var(--prag)' }],
-    ylabel: 'acceptance' });
-  chart($('gfun'), { x: [0, 1], y: [0, top], m: { l: 50 }, xticks: [0, 0.25, 0.5, 0.75, 1], xlabel: 'terms <tspan font-style="italic">x</tspan>', ylabel: 'G − min G',
+  for (let i = 0; i <= 800; i++) { const xv = i / 800, y = xv - M.xc, [up, um] = M.u(y); xs.push(xv); pp.push(sig(up)); pm.push(sig(um)); pb.push(w * sig(up) + (1 - w) * sig(um)); gs.push(fS(y)); ge.push(fE(y)); }
+  const fin = a => a.filter(isFinite), ms = Math.min(...fin(gs)), me = Math.min(...fin(ge));
+  const one = () => 0.9, ys = pol.std(l, one), ye = pol.erg(l, one), gap = (g, m0) => g.map(v => v - m0);
+  const srt = fin(gap(gs, ms)).sort((a, b) => a - b), top = Math.max(0.5, 1.3 * srt[Math.floor(srt.length / 2)]);
+  const sale = TRADES[st.trade].sale;
+  chart($('acc'), { x: [0, 1], y: [0, 1.05], m: { l: 50, b: 26, t: 6 }, yticks: [0, 0.5, 1], xticks: [0, 0.25, 0.5, 0.75, 1], vlines: [{ v: M.xc, color: 'var(--mut)', dash: '2 3' }],
+    lines: [{ x: xs, y: pp, color: 'var(--std)', w: 1.8 }, { x: xs, y: pm, color: 'var(--prag)', w: 1.8, dash: '6 3' }, { x: xs, y: pb, color: 'var(--mut)', w: 1.3, dash: '2 3' }], ylabel: t('acceptance') });
+  chart($('gfun'), { x: [0, 1], y: [0, top], m: { l: 50 }, xticks: [0, 0.25, 0.5, 0.75, 1], xlabel: t(sale ? 'price' : 'terms'), ylabel: 'G − min G', vlines: [{ v: M.xc, color: 'var(--mut)', dash: '2 3' }],
     lines: [{ x: xs, y: gap(gs, ms), color: 'var(--std)', w: 2 }, { x: xs, y: gap(ge, me), color: 'var(--erg)', w: 2 }],
-    points: [{ x: ys + 0.5, y: 0, color: 'var(--std)', fill: 'var(--std)', r: 5 }, { x: ye + 0.5, y: 0, color: 'var(--erg)', fill: 'var(--erg)', r: 5 }] });
-  $('vBel').textContent = (l >= 0 ? '+' : '') + l.toFixed(2) + `  (w = ${w.toFixed(3)})`;
-  $('gTxt').innerHTML = `Optimal terms at this belief: <span class="std">standard x = ${(ys + 0.5).toFixed(4)}</span>, <span class="erg">ergodic x = ${(ye + 0.5).toFixed(4)}</span>.`;
+    points: [{ x: M.xc + ys, y: 0, color: 'var(--std)', fill: 'var(--std)', r: 5 }, { x: M.xc + ye, y: 0, color: 'var(--erg)', fill: 'var(--erg)', r: 5 }] });
+  $('vBel').textContent = (st.bel >= 0 ? '+' : '') + st.bel.toFixed(2) + ` (w = ${w.toFixed(3)})`;
+  $('gTxt').innerHTML = t('gTxt', { w: t(sale ? 'wPrice' : 'wTerms'), s: (M.xc + ys).toFixed(4), e: (M.xc + ye).toFixed(4) });
+  $('cxTxt').innerHTML = t(sale ? 'cxS' : 'cxC', { xc: fmt(M.xc, 3), pc: fmt(M.pc, 3), wc: fmt(M.wc, 3), a: agentWord() });
 }
-// phase diagram: heat map drawn once, overlays redrawn
 const PH = { p: [0.52, 0.99], K: [0.4, 8] };
 let heat = null;
 function heatImage() {
@@ -584,10 +964,7 @@ function heatImage() {
   const col = v => { v = Math.max(-0.3, Math.min(0.9, v)); for (let i = 1; i < stops.length; i++) if (v <= stops[i][0]) { const [a, ca] = stops[i - 1], [b, cb] = stops[i], f = (v - a) / (b - a); return ca.map((c, j) => c + f * (cb[j] - c)); } return stops[stops.length - 1][1]; };
   for (let j = 0; j < ny; j++) {
     const K = PH.K[0] * Math.pow(PH.K[1] / PH.K[0], 1 - (j + 0.5) / ny);
-    for (let i = 0; i < nx; i++) {
-      const p = PH.p[0] + (PH.p[1] - PH.p[0]) * (i + 0.5) / nx, v = Lam(K, p), c = col(isFinite(v) ? v : -1), o = 4 * (j * nx + i);
-      img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
-    }
+    for (let i = 0; i < nx; i++) { const p = PH.p[0] + (PH.p[1] - PH.p[0]) * (i + 0.5) / nx, v = Lam(K, p), c = col(isFinite(v) ? v : -1), o = 4 * (j * nx + i); img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
   }
   ctx.putImageData(img, 0, 0); return cv.toDataURL();
 }
@@ -595,44 +972,41 @@ function renderPhase() {
   if (!heat) heat = heatImage();
   const pg = [], ka = [], ip = [], kinf = [];
   for (let i = 0; i <= 160; i++) { const p = PH.p[0] + (PH.p[1] - PH.p[0]) * i / 160; pg.push(p); ka.push(Ka(p)); ip.push(1 / p); kinf.push(1 / (2 * p - 1)); }
-  const lines = [{ x: pg, y: ka, color: '#000', w: 1.8 }, { x: pg, y: ip, color: '#000', w: 1.3, dash: '6 4' }, { x: pg, y: kinf, color: '#000', w: 1.3, dash: '8 3 2 3' }];
-  const pts = [];
-  if (M.pc > PH.p[0] && M.pc < PH.p[1]) {
-    const Kc = Kof(M.lamc, M.pc);
-    lines.push({ x: [M.pc, M.pc], y: [Math.min(Kc, 50), M.Kinf], color: '#10131a', w: 3 });
-    if (st.lam >= M.lamc) pts.push({ x: M.pc, y: Kof(st.lam, M.pc), r: 6.5, color: '#10131a', fill: '#fff', w: 2.2 });
-  }
-  chart($('phd'), {
-    x: PH.p, y: PH.K, ylog: true, image: heat, m: { l: 46, r: 12 }, yticks: [0.5, 1, 2, 5], xticks: [0.6, 0.7, 0.8, 0.9],
-    xlabel: 'acceptance probability <tspan font-style="italic">p</tspan><tspan dy="4" font-size="10.5">c</tspan>', ylabel: 'loop gain <tspan font-style="italic">K</tspan>',
-    lines, points: pts,
-    texts: [{ x: 0.80, y: 4.6, t: 'learning, Λ > 0', a: 'middle', halo: false, color: '#fff' }, { x: 0.74, y: 0.6, t: 'attractor, ν = 1', a: 'middle', halo: false, color: '#10131a' },
-    { x: 0.535, y: 2.85, t: 'K<tspan dy="4" font-size="10.5">a</tspan>', halo: false, color: '#10131a' }],
-    after: (svg, g) => {
-      svg.onpointermove = e => {
-        const r = svg.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top;
-        if (X < g.m.l || X > g.m.l + g.pw || Y < g.m.t || Y > g.m.t + g.ph) return;
-        const p = PH.p[0] + (X - g.m.l) / g.pw * (PH.p[1] - PH.p[0]), K = PH.K[0] * Math.pow(PH.K[1] / PH.K[0], 1 - (Y - g.m.t) / g.ph);
-        const v = Lam(K, p), n = nuOf(K, p);
-        $('probe').textContent = `pc = ${p.toFixed(3)}, K = ${K.toFixed(3)}: Λ = ${isFinite(v) ? v.toFixed(4) : '−∞'}` + (v < 0 ? `, ignorance attractor with ν = ${n.toFixed(3)}` : ', the belief leaves ignorance');
-      };
-    }
+  const lines = [{ x: pg, y: ka, color: '#000', w: 1.8 }, { x: pg, y: ip, color: '#000', w: 1.3, dash: '6 4' }, { x: pg, y: kinf, color: '#000', w: 1.3, dash: '8 3 2 3' }], pts = [];
+  const inP = Mx => Mx.ok && Mx.pc > PH.p[0] && Mx.pc < PH.p[1];
+  if (inP(M) && isFinite(M.lamc)) lines.push({ x: [M.pc, M.pc], y: [Math.min(M.K(M.lamc), 50), Math.max(M.Kinf, 0.3)], color: '#10131a', w: 3 });
+  for (const k of ORDER) { const Mx = ALL[k], K = inP(Mx) ? Kat(Mx, st.lam) : NaN; if (!isFinite(K)) continue; const sel = k === st.trade; pts.push({ x: Mx.pc, y: Math.min(K, 7.6), shape: TRADES[k].mark, r: sel ? 6.5 : 4.6, color: '#10131a', fill: '#fff', w: sel ? 2.4 : 1.4 }); }
+  $('phKey').innerHTML = ORDER.map(k => `<span>${TRADES[k].sym} ${tw(k, 1)}</span>`).join('') + `<span><i class="sw" style="border-color:var(--ink)"></i>${t('kKa')}</span><span><i class="sw" style="border-color:var(--ink);border-top-style:dashed"></i>${t('kInv')}</span><span>${t('kKinf')}</span>`;
+  chart($('phd'), { x: PH.p, y: PH.K, ylog: true, image: heat, m: { l: 46, r: 12 }, yticks: [0.5, 1, 2, 5], xticks: [0.6, 0.7, 0.8, 0.9], xlabel: t('accP'), ylabel: t('loopK'), lines, points: pts,
+    texts: [{ x: 0.66, y: 5.6, t: t('hmLearn'), a: 'middle', halo: false, color: '#fff' }, { x: 0.70, y: 0.6, t: t('hmAttr'), a: 'middle', halo: false, color: '#10131a' }, { x: 0.535, y: 2.85, t: 'K<tspan dy="4" font-size="10.5">a</tspan>', halo: false, color: '#10131a' }],
+    after: (svg, g) => { svg.onpointermove = e => {
+      const r = svg.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top;
+      if (X < g.m.l || X > g.m.l + g.pw || Y < g.m.t || Y > g.m.t + g.ph) return;
+      const p = PH.p[0] + (X - g.m.l) / g.pw * (PH.p[1] - PH.p[0]), K = PH.K[0] * Math.pow(PH.K[1] / PH.K[0], 1 - (Y - g.m.t) / g.ph), v = Lam(K, p);
+      $('probe').innerHTML = t(v < 0 ? 'probeA' : 'probeL', { p: p.toFixed(3), K: K.toFixed(3), L: isFinite(v) ? v.toFixed(4) : '−∞', n: nuOf(K, p).toFixed(3) });
+    }; } });
+}
+function renderUni() {
+  const head = `<thead><tr><th colspan="2">${t('thTrade')}</th><th>p<sub>c</sub></th><th>x<sub>c</sub></th><th>λ<sub>s</sub></th><th>λ<sub>c</sub></th><th>K<sub>∞</sub></th><th>λ<sub>a</sub></th><th>K(λ)</th><th>Λ</th><th>ν</th><th>${t('thPhase', { l: fmt(st.lam, 2) })}</th></tr></thead>`;
+  const rows = ORDER.map(k => {
+    const Mx = ALL[k], cls = k === st.trade ? ' class="sel"' : '';
+    if (!Mx || !Mx.ok) return `<tr data-k="${k}"${cls}><td class="mk">${TRADES[k].sym}</td><td>${tw(k, 0)}</td><td colspan="10" class="mut" style="text-align:left">${Mx ? errWord(Mx.err) : ''}</td></tr>`;
+    const K = Kat(Mx, st.lam), L = isFinite(K) ? Lam(K, Mx.pc) : NaN, nu = isFinite(K) ? nuOf(K, Mx.pc) : NaN;
+    return `<tr data-k="${k}"${cls}><td class="mk">${TRADES[k].sym}</td><td>${tw(k, 0)}</td><td>${fmt(Mx.pc, 3)}</td><td>${fmt(Mx.xc, 3)}</td><td>${fmt(Mx.lams, 3)}</td><td>${fmt(Mx.lamc, 3)}</td><td>${fmt(Mx.Kinf, 3)}</td><td>${fmt(Mx.lama, 3)}</td><td>${isFinite(K) ? fmt(K, 3) : '—'}</td><td>${isFinite(L) ? fmt(L, 4) : '—'}</td><td>${nu > 0 ? fmt(nu, 3) : '—'}</td><td>${t(phaseKey(Mx, st.lam))}</td></tr>`;
   });
+  $('uni').innerHTML = head + '<tbody>' + rows.join('') + '</tbody>';
 }
 function renderSurvB() {
+  $('svWrap').hidden = !M.budget; $('svNote').hidden = M.budget; $('svNote').textContent = t('svNote');
+  if (!M.budget) return;
   const lo = 1 - ALPHA * M.pmax, hi = 1 - ALPHA * M.pc, a = Math.max(0, lo - 0.012), b = hi + 0.022, bs = [];
   for (let i = 0; i <= 70; i++) bs.push(a + (b - a) * i / 70);
   const S = k => bs.map(v => survival(sim[k], v));
-  chart($('survB'), {
-    x: [a, b], y: [-0.03, 1.05], yticks: [0, 0.5, 1], spans: [[lo, hi, 'var(--win)']],
-    xlabel: 'allowance <tspan font-style="italic">b</tspan> per round', ylabel: 'survival probability',
-    lines: [{ x: bs, y: bs.map(v => survivalInformed(M, st.N, v)), color: 'var(--inf)', w: 2, dash: '2 3' },
-    { x: bs, y: S('std'), color: 'var(--std)', mark: 'o', every: 7 }, { x: bs, y: S('erg'), color: 'var(--erg)', mark: 's', every: 7, off: 3 },
-    { x: bs, y: S('prag'), color: 'var(--prag)', mark: 'd', every: 7, off: 5 }],
-    texts: [{ x: (lo + hi) / 2, y: 0.5, t: 'window', a: 'middle', color: 'var(--mut)' }],
-  });
+  chart($('survB'), { x: [a, b], y: [-0.03, 1.05], yticks: [0, 0.5, 1], spans: [[lo, hi, 'var(--soft)']], xlabel: t('allowance'), ylabel: t('survival'),
+    lines: [{ x: bs, y: bs.map(v => survivalInformed(M, st.N, v)), color: 'var(--inf)', w: 2, dash: '2 3' }, { x: bs, y: S('std'), color: 'var(--std)', mark: 'o', every: 7 },
+      { x: bs, y: S('erg'), color: 'var(--erg)', mark: 's', every: 7, off: 3 }, { x: bs, y: S('prag'), color: 'var(--prag)', mark: 'd', every: 7, off: 5 }],
+    texts: [{ x: (lo + hi) / 2, y: 0.5, t: t('window'), a: 'middle', color: 'var(--mut)' }] });
 }
-// survival across precisions, computed in slices so the page stays responsive
 let sweepTok = 0;
 function runSweep() {
   const tok = ++sweepTok, lams = [], out = { std: [], erg: [] }, Mx = M, b = 1 - ALPHA * (Mx.pmax + Mx.pc) / 2, N = st.N;
@@ -642,73 +1016,124 @@ function runSweep() {
     if (tok !== sweepTok) return;
     const L = lams[i];
     for (const k of ['std', 'erg']) out[k].push(survival(simulate(Mx, makePolicy(Mx, k, L), { runs: 400, N, s0: st.s0, seed: 1000 + i }), b));
-    i++; $('swTxt').textContent = `Computing precision ${i} of ${lams.length}…`;
+    i++; $('swTxt').textContent = t('swRun', { i, n: lams.length });
     if (i < lams.length) setTimeout(step, 0);
-    else { sweepRes = { lams, out, b, M: Mx, prag: survival(sim.prag, b) }; $('swTxt').textContent = `Survival at b = ${b.toFixed(3)}, the middle of the window.`; renderSweep(); }
+    else { sweepRes = { lams, out, b, M: Mx, prag: survival(sim.prag, b) }; renderSweep(); }
   };
   setTimeout(step, 30);
 }
 function renderSweep() {
-  if (!sweepRes) return;
-  const { lams, out, M: Mx, prag } = sweepRes;
-  const spans = [];
-  if (isFinite(Mx.lamc)) spans.push([Mx.lamc, Math.min(Mx.lama, 1e5), 'var(--win)']);
-  if (isFinite(Mx.lama)) spans.push([Mx.lama, 1e5, 'var(--trap)']);
-  chart($('survL'), {
-    x: [0.4, 4000], xlog: true, y: [-0.03, 1.05], yticks: [0, 0.5, 1], spans, xlabel: 'preference precision <tspan font-style="italic">λ</tspan>', ylabel: 'survival probability',
-    hlines: [{ v: prag, color: 'var(--prag)', w: 1.4 }],
+  if (!sweepRes || sweepRes.M !== M || !M.budget) return;
+  const { lams, out, M: Mx, prag, b } = sweepRes, spans = [];
+  $('swTxt').textContent = t('swDone', { b: b.toFixed(3) });
+  if (isFinite(Mx.lamc)) spans.push([Mx.lamc, Math.min(Mx.lama, 1e5), 'var(--soft)']);
+  if (isFinite(Mx.lama)) spans.push([Math.max(Mx.lama, Mx.lamc), 1e5, 'color-mix(in srgb,var(--attr) 16%,var(--sheet))']);
+  chart($('survL'), { x: [0.4, 4000], xlog: true, y: [-0.03, 1.05], yticks: [0, 0.5, 1], spans, xlabel: t('precision'), ylabel: t('survival'), hlines: [{ v: prag, color: 'var(--prag)', w: 1.4 }],
     lines: [{ x: lams, y: out.std, color: 'var(--std)', mark: 'o' }, { x: lams, y: out.erg, color: 'var(--erg)', mark: 's' }],
-    texts: [[Mx.lamc, 0.3, 'c'], [Mx.lama, 0.62, 'a']].filter(v => isFinite(v[0]) && v[0] > 0.4 && v[0] < 4000).map(([v, y, k]) => ({ x: v * 1.1, y, t: `λ<tspan dy="4" font-size="10.5">${k}</tspan>` })),
-  });
+    texts: [[Mx.lamc, 0.3, 'c'], [Mx.lama, 0.62, 'a']].filter(v => isFinite(v[0]) && v[0] > 0.4 && v[0] < 4000).map(([v, y, k]) => ({ x: v * 1.1, y, t: `λ<tspan dy="4" font-size="10.5">${k}</tspan>` })) });
 }
-// climate section from the stored results of the Letter
-const NAMES = { GrIS: 'Greenland ice sheet', WAIS: 'West Antarctic ice sheet', LABC: 'Labrador Sea convection', REEF: 'Low-latitude coral reefs', PFAT: 'Boreal permafrost thaw', BARI: 'Barents Sea ice', GLCR: 'Mountain glaciers' };
 function budget(dT) { const P = [[1.5, 170], [1.7, 525], [2.0, 1055]]; const i = dT <= 1.7 ? 0 : 1, [x0, y0] = P[i], [x1, y1] = P[i + 1]; return y0 + (dT - x0) * (y1 - y0) / (x1 - x0); }
 function renderClimate() {
   const C = CLIMATE, dT = +$('dT').value, j = Math.round((dT - C.T[0]) / (C.T[1] - C.T[0]));
-  chart($('clim'), {
-    x: [1.55, 1.95], y: [-0.03, 1.05], yticks: [0, 0.5, 1], xticks: [1.6, 1.7, 1.8, 1.9], spans: [[C.T_lo, C.T_hi, 'var(--win)']],
-    vlines: [{ v: dT, color: 'var(--ink)', w: 1.2 }], xlabel: 'warming level <tspan font-style="italic">ΔT</tspan> (°C)', ylabel: 'survival probability',
-    lines: [{ x: C.T, y: C.oracle, color: 'var(--inf)', w: 2, dash: '2 3' }, { x: C.T, y: C.bo, color: 'var(--ink)', w: 1.5, dash: '6 4' },
-    { x: C.T, y: C.std14, color: 'var(--stdl)', w: 1.6 }, { x: C.T, y: C.std20, color: 'var(--std)', w: 1.8, mark: 'o', every: 12 },
-    { x: C.T, y: C.prag, color: 'var(--prag)', w: 1.8, mark: 'd', every: 12, off: 6 }, { x: C.T, y: C.erg20, color: 'var(--erg)', w: 1.8, mark: 's', every: 12, off: 3 }],
-  });
+  chart($('clim'), { x: [1.55, 1.95], y: [-0.03, 1.05], yticks: [0, 0.5, 1], xticks: [1.6, 1.7, 1.8, 1.9], spans: [[C.T_lo, C.T_hi, 'var(--soft)']], vlines: [{ v: dT, color: 'var(--ink)', w: 1.2 }], xlabel: t('warmAx'), ylabel: t('survival'),
+    lines: [{ x: C.T, y: C.oracle, color: 'var(--inf)', w: 2, dash: '2 3' }, { x: C.T, y: C.bo, color: 'var(--ink)', w: 1.5, dash: '6 4' }, { x: C.T, y: C.std14, color: 'var(--stdl)', w: 1.6 },
+      { x: C.T, y: C.std20, color: 'var(--std)', w: 1.8, mark: 'o', every: 12 }, { x: C.T, y: C.prag, color: 'var(--prag)', w: 1.8, mark: 'd', every: 12, off: 6 }, { x: C.T, y: C.erg20, color: 'var(--erg)', w: 1.8, mark: 's', every: 12, off: 3 }] });
   const B = budget(dT), b = B / (42.2 * 24);
   $('vdT').textContent = dT.toFixed(3) + ' °C';
-  $('dTtxt').innerHTML = `Remaining budget ${Math.round(B)} GtCO<sub>2</sub>, allowance b = ${b.toFixed(3)}. Survival: <span class="erg">ergodic ${pct(C.erg20[j])}</span>, Bayes-optimal ${pct(C.bo[j])}, <span class="std">standard λ = 20 ${pct(C.std20[j])}</span>, <span class="prag">pragmatic ${pct(C.prag[j])}</span>.`;
-  $('bars').innerHTML = C.tips.map(t => `<div class="bar"><span>${NAMES[t.code] || t.code} <span class="mut">${t.central.toFixed(1)} °C</span></span><span class="tr"><i class="a" style="width:${100 * t.prag}%"></i><i class="b" style="width:${100 * t.erg20}%"></i></span><span class="num">${pct(t.prag)}→${pct(t.erg20)}</span></div>`).join('');
+  $('dTtxt').innerHTML = t('dTtxt', { B: Math.round(B), b: b.toFixed(3), e: pct(C.erg20[j]), bo: pct(C.bo[j]), s: pct(C.std20[j]), p: pct(C.prag[j]) });
+  const names = t('tips');
+  $('bars').innerHTML = C.tips.map(x => `<div class="tip"><span>${names[x.code] || x.code} <span class="mut">${x.central.toFixed(1)} °C</span></span><span class="tr"><i class="a" style="width:${100 * x.prag}%"></i><i class="b" style="width:${100 * x.erg20}%"></i></span><span class="num">${pct(x.prag)}→${pct(x.erg20)}</span></div>`).join('');
 }
 
-// ------------------------------------------------------------------ controls
+// ------------------------------------------------------------------ words on the page
+const sw = (c, dash, txt) => `<span><i class="sw" style="border-color:${c}${dash ? ';border-top-style:' + dash : ''}"></i>${txt}</span>`;
+function tex(root = document) { if (!window.katex) return; for (const el of root.querySelectorAll('.tex')) { try { katex.render(el.dataset.tex, el, { displayMode: el.tagName === 'DIV', throwOnError: false }); } catch (e) { } } }
+function applyLang() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh' : 'en';
+  document.title = t('app');
+  for (const el of document.querySelectorAll('[data-i]')) el.innerHTML = t(el.dataset.i);
+  $('lang').textContent = LANG === 'zh' ? 'EN' : '中文';
+  $('lang').setAttribute('aria-label', LANG === 'zh' ? 'Switch to English' : '切换到中文');
+  $('lam').setAttribute('aria-label', LANG === 'zh' ? '偏好精度 λ' : 'Preference precision λ');
+  for (const [id, k] of [['infoTxt', 'infoTxt'], ['compTxt', 'compTxt'], ['phaseTxt', 'phaseTxt'], ['budgetTxt', 'budgetTxt'], ['climTxt', 'climTxt'], ['aboutTxt', 'aboutTxt']]) $(id).innerHTML = t(k);
+  $('probe').innerHTML = t('probe0'); $('scope').textContent = t('scope'); $('swTxt').textContent = t('swIdle');
+  $('fanKey').innerHTML = sw('var(--mut)', '', t('kMean')) + sw('var(--ink)', 'dashed', t('kCum')) + sw('var(--std)', '', t('kMedS')) + sw('var(--erg)', '', t('kMedE'));
+  $('gKey').innerHTML = sw('var(--std)', '', t('kTp')) + sw('var(--prag)', 'dashed', t('kTm')) + sw('var(--mut)', 'dotted', t('kMean2')) + sw('var(--erg)', '', t('kGe'));
+  $('svKey').innerHTML = sw('var(--inf)', 'dotted', t('kInf')) + sw('var(--std)', '', t('kStd')) + sw('var(--erg)', '', t('kErg')) + sw('var(--prag)', '', t('kPrag'));
+  $('climKey').innerHTML = sw('var(--inf)', 'dotted', t('kInf')) + sw('var(--ink)', 'dashed', t('kBo')) + sw('var(--stdl)', '', t('kStd14')) + sw('var(--std)', '', t('kStd20')) + sw('var(--prag)', '', t('kPrag')) + sw('var(--erg)', '', t('kErg20'));
+  $('trade').innerHTML = ORDER.map(k => `<option value="${k}">${tw(k, 0)}</option>`).join(''); $('trade').value = st.trade;
+  buildParams(); themeLabel(); tex();
+}
+const decimals = step => step >= 1 ? 0 : step >= 0.01 ? 2 : 3;
+function buildParams() {
+  const T = TRADES[st.trade], p = st.par[st.trade];
+  $('params').innerHTML = T.params.map(([k, wk, sy, lo, hi, step]) => `<label for="p_${k}"><span class="row"><b>${TRADE_WORDS[LANG].p[wk]} <i>${sy}</i></b><span class="num" id="v_${k}"></span></span></label><input id="p_${k}" data-k="${k}" type="range" min="${lo}" max="${hi}" step="${step}" value="${p[k]}">`).join('');
+  $('tradeTxt').innerHTML = tw(st.trade, 2);
+  syncLabels();
+}
 function syncLabels() {
   $('vLam').textContent = fmt(st.lam, 2); $('vS0').textContent = fmt(st.s0, 3); $('vN').textContent = st.N;
-  $('vG').textContent = st.G; $('vR').textContent = st.r.toFixed(3); $('vD').textContent = st.D.toFixed(2);
+  for (const [k, , , , , step] of TRADES[st.trade].params) { const el = $('v_' + k); if (el) el.textContent = (+st.par[st.trade][k]).toFixed(decimals(step)); }
 }
 function setInputs() {
-  $('lam').value = sFromLam(st.lam); $('s0').value = sFromS0(st.s0); $('N').value = st.N; $('G').value = st.G; $('r').value = st.r; $('D').value = st.D;
+  $('lam').value = sFromLam(st.lam); $('s0').value = sFromS0(st.s0); $('N').value = st.N; $('trade').value = st.trade; $('bel').value = st.bel;
+  for (const [k] of TRADES[st.trade].params) { const el = $('p_' + k); if (el) el.value = st.par[st.trade][k]; }
   for (const b of $('presets').children) b.classList.toggle('on', Math.abs(+b.dataset.lam - st.lam) < 1e-9);
 }
-const PRESETS = [[1.4, 'λ = 1.4'], [3, 'λ = 3'], [20, 'λ = 20'], [200, 'λ = 200']];
-$('presets').innerHTML = PRESETS.map(([v, t]) => `<button type="button" data-lam="${v}">${t}</button>`).join('');
+
+// ------------------------------------------------------------------ views, theme, controls
+const VIEWS = ['paths', 'info', 'comp', 'phase', 'budget', 'climate', 'about'];
+function show(v, push = true) {
+  if (!VIEWS.includes(v)) v = 'paths';
+  st.view = v;
+  for (const s of document.querySelectorAll('.view')) s.hidden = s.dataset.view !== v;
+  for (const b of $('nav').querySelectorAll('button')) { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  if (v === 'climate') renderClimate();
+  $('main').scrollTop = 0;
+  if (push && location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+}
+function themeLabel() { const dark = document.documentElement.dataset.theme === 'dark'; $('theme').setAttribute('aria-label', t(dark ? 'light' : 'dark')); $('theme').title = t(dark ? 'light' : 'dark'); }
+function setTheme(th) { document.documentElement.dataset.theme = th; store.set('aif.theme', th); themeLabel(); for (const [svg, c] of charts) draw(svg, c); }
+const th0 = store.get('aif.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.dataset.theme = th0;
+$('theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+$('lang').addEventListener('click', () => { LANG = LANG === 'zh' ? 'en' : 'zh'; store.set('aif.lang', LANG); applyLang(); render(); if (st.view === 'climate') renderClimate(); setStatus(); });
+$('nav').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) show(b.dataset.v); });
+addEventListener('hashchange', () => show(location.hash.slice(1), false));
+addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const n = +e.key; if (n >= 1 && n <= VIEWS.length) show(VIEWS[n - 1]);
+  if (e.key === 'Escape') $('side').classList.remove('open');
+});
+$('openSide').addEventListener('click', () => $('side').classList.add('open'));
+$('closeSide').addEventListener('click', () => $('side').classList.remove('open'));
+function selectTrade(k) { if (!TRADES[k] || k === st.trade) return; st.trade = k; st.bel = 0; buildParams(); setInputs(); syncLabels(); schedule(); }
+$('trade').addEventListener('change', e => selectTrade(e.target.value));
+$('uni').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr) selectTrade(tr.dataset.k); });
+$('params').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; st.par[st.trade][k] = +e.target.value; syncLabels(); later(); });
+const PRESETS = [1.4, 3, 20, 200];
+$('presets').innerHTML = PRESETS.map(v => `<button type="button" class="btn" data-lam="${v}">λ = ${v}</button>`).join('');
 $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.lam = +b.dataset.lam; setInputs(); syncLabels(); later(); });
 $('lam').addEventListener('input', e => { st.lam = +lamFromS(+e.target.value).toPrecision(3); setInputs(); syncLabels(); later(); });
 $('s0').addEventListener('input', e => { st.s0 = +s0FromS(+e.target.value).toPrecision(2); syncLabels(); later(); });
 $('N').addEventListener('input', e => { st.N = +e.target.value; syncLabels(); later(); });
-for (const k of ['G', 'r', 'D']) $(k).addEventListener('input', e => { st[k] = +e.target.value; syncLabels(); later(); });
 $('rerun').addEventListener('click', () => { st.seed++; schedule(); });
-$('reset').addEventListener('click', () => { Object.assign(st, LETTER); setInputs(); schedule(); });
-$('bel').addEventListener('input', e => { st.bel = +e.target.value; if (M) renderG(); });
-$('sweep').addEventListener('click', () => { if (M) runSweep(); });
+$('reset').addEventListener('click', () => { Object.assign(st, LETTER, { trade: 'letter', bel: 0, par: defaults() }); buildParams(); setInputs(); schedule(); });
+$('bel').addEventListener('input', e => { st.bel = +e.target.value; if (okNow) renderG(); });
+$('sweep').addEventListener('click', () => { if (okNow && M.budget) runSweep(); });
 $('dT').value = 1.7; $('dT').addEventListener('input', renderClimate);
-$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('citeTxt').textContent); $('copied').textContent = 'Copied.'; } catch (e) { $('copied').textContent = 'Select the text above to copy it.'; } });
+$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('citeTxt').textContent); $('copied').textContent = t('copied'); } catch (e) { $('copied').textContent = t('copyFail'); } });
+// installable web app: the service worker serves the page offline; the button appears where the browser offers installation
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) || location.search.includes('sw=1')) navigator.serviceWorker?.register('sw.js').catch(() => { });
+let deferredInstall = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('install').hidden = false; });
+$('install').addEventListener('click', async () => { if (!deferredInstall) return; deferredInstall.prompt(); await deferredInstall.userChoice.catch(() => { }); deferredInstall = null; $('install').hidden = true; });
+addEventListener('appinstalled', () => { $('install').hidden = true; });
 
-// formulas: KaTeX when it has loaded, the plain-text form otherwise
-function tex() { if (!window.katex) return; for (const el of document.querySelectorAll('.tex')) { try { katex.render(el.dataset.tex, el, { displayMode: el.tagName === 'DIV', throwOnError: false }); } catch (e) { } } }
-window.addEventListener('load', tex);
-setInputs(); syncLabels(); renderClimate();
+applyLang(); setInputs(); syncLabels();
+show(location.hash.slice(1) || 'paths', false);
 schedule();
 }
 </script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+{
+  "name": "ignorance-attractor-explorer",
+  "productName": "Ignorance Attractor Explorer",
+  "version": "1.5.0",
+  "description": "Interactive companion to the Letter 'Ergodicity Breaking of Active Inference in Carbon Trading before Tipping'.",
+  "main": "main.js",
+  "author": "Mingyue Ji and Hui Xing",
+  "license": "MIT",
+  "private": true,
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "electron": "45.6.1", "@electron/packager": "20.3.1", "resedit": "3.1.1", "pe-library": "2.0.3" }
+}

@@ -8,7 +8,7 @@ authors:
   - family-names: Xing
     given-names: Hui
     affiliation: "School of Physical Science and Technology, Northwestern Polytechnical University"
-version: "1.4.0"
+version: "1.5.0"
 date-released: "2026-12-06"
 license: MIT
 repository-code: "https://github.com/NWPUjimingyue/-aif-climate-tipping"

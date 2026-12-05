@@ -4,3 +4,6 @@ __pycache__/
 figures_src/*.aux
 figures_src/*.log
 figures_src/*.pdf
+desktop/node_modules/
+desktop/dist/
+desktop/app/
