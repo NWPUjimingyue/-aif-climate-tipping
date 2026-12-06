@@ -8,31 +8,35 @@ A buyer proposes carbon-trading contracts to a host whose abatement cost is priv
 
 ## Interactive explorer
 
-The Ignorance attractor explorer runs the model of the Letter and the four further trades of its universality tests (asymmetric, probit and Gaussian hosts, posted-price allowance sale; Sec. S6), in Chinese or English, with light and dark themes. Seven modules show the belief paths of the standard and ergodic agents, the ensemble and time-average growth of information, the expected free energy at the confounding contract, all five trades on the universal phase diagram with their normal-form parameters, survival in the carbon budget, the stored climate calibration, and how the software computes.
+The Ignorance attractor explorer runs the model of the Letter and the four further trades of its universality tests (asymmetric, probit and Gaussian hosts, allowance sale; Sec. S6). Its modules follow the Letter: an overview with the climate and carbon-market records, the model and the critical preference precision (Fig. 1), belief trajectories, ergodicity breaking (Fig. 2), the normal form and universal phase diagram (Figs. 2(b) and 3), survival in the budget window (Fig. 4(a,b)), the calibration with climate data (Fig. 4(c)), and public data.
+
+The Public data module fits Eq. (6) of the Letter, written for the offers, x_{t+1} − x_t = K (a_t − p_c)(x_t − x_c) + noise, to any record of repeated offers x_t and responses a_t (accepted, refused, or a fraction sold), and places the record on the universal phase diagram. The fit profiles the confounding contract and the noise scale of the offers, gives bootstrap intervals, and tests by permutation whether the response steers the next offer. On simulated records of all five trades it recovers the confounding contract, the acceptance probability, the loop gain and the phase (`node web/test/check_fit.js`). The public records are the allowance auctions of the Regional Greenhouse Gas Initiative (1–74) and the California–Québec joint auctions (1–46), in `data/public/`; their responses do not steer the next price, as expected for auctions with fixed reserve-price schedules and many bidders. Records can be imported as CSV.
 
 - In the browser: https://nwpujimingyue.github.io/-aif-climate-tipping/. In Chrome or Edge, *Install app* keeps it as a desktop app that runs offline.
 - On Windows: download `Ignorance-Attractor-Explorer-<version>-win-x64.zip` from the release, unzip it, and run `Ignorance Attractor Explorer.exe`. No installation or network connection is needed; Windows asks to confirm the first start of this unsigned program.
 
-The site is `docs/`, served by GitHub Pages from the `main` branch, folder `/docs`. Its source is in `web/`: `web/src/model.js` holds the host of the Letter and the general confounded trade of `universal.py`, the three policies and the simulation, and `web/src/app.html` the interface. To rebuild:
+The site is `docs/`, served by GitHub Pages from the `main` branch, folder `/docs`. Its source is in `web/`: `web/src/model.js` holds the host of the Letter, the general confounded trade of `universal.py`, the three policies, the simulation and the fit of the map, and `web/src/app.html` the interface. To rebuild:
 
 ```
 python3 web/vendor.py       # KaTeX and the Literata and Source Sans 3 fonts into docs/vendor/ (npm pack, pinned versions)
 python3 web/make_icons.py   # icons (Pillow)
-python3 web/make_climate.py # climate data web/src/climate.json from data/
+python3 web/make_climate.py # climate calibration web/src/climate.json from data/
+python3 web/make_context.py # climate records and public auction records web/src/context.json from data/context/ and data/public/
 python3 web/build.py        # docs/index.html, manifest and service worker
 cd desktop && npm ci && node build.mjs   # Windows program, desktop/dist/*.zip
 ```
 
-`node web/test/check_model.js $PWD/web/src/model.js` checks the browser model against the numbers of the Letter, the loop gains of Table S3, the values quoted in Sec. S6, and stored learning probabilities.
+`node web/test/check_model.js $PWD/web/src/model.js` checks the browser model against the numbers of the Letter, the loop gains of Table S3, the values quoted in Sec. S6, and stored learning probabilities; `node web/test/check_fit.js` checks the fit of the map on simulated records.
 
 ## Archive and citation
 
-Version 1.5.0 of this code is the GitHub release [v1.5.0](https://github.com/NWPUjimingyue/-aif-climate-tipping/releases/tag/v1.5.0) of https://github.com/NWPUjimingyue/-aif-climate-tipping. Please cite it together with the Letter; `CITATION.cff` holds the metadata, and GitHub shows it under "Cite this repository".
+Version 1.6.0 of this code is the GitHub release [v1.6.0](https://github.com/NWPUjimingyue/-aif-climate-tipping/releases/tag/v1.6.0) of https://github.com/NWPUjimingyue/-aif-climate-tipping. Please cite it together with the Letter; `CITATION.cff` holds the metadata, and GitHub shows it under "Cite this repository".
 
 A DOI can be added through Zenodo: log in to zenodo.org with the GitHub account, switch this repository on under *GitHub* in the account menu, and publish a new release. Zenodo then archives the release, reads `.zenodo.json` for title, authors, licence and keywords, and assigns a DOI.
 
 ## Changes
 
+- 1.6.0: the explorer follows the Letter in its English titles and terms, with modules in the order of its figures. An overview adds an original drawing whose sky is the NOAA temperature record of 1850–2025, the temperature, Mauna Loa CO2 and fossil-emission records, and a board of carbon-market figures (ICAP 2026, World Bank 2026, Global Carbon Budget 2026); the climate calibration marks the tipping elements. A Public data module fits Eq. (6) to recorded offers and responses, validated on simulated records of all five trades, and analyzes the public RGGI and California–Québec auction records (`data/public/`). Python code, data and figures of the Letter are those of 1.4.0.
 - 1.5.0: the interactive explorer becomes the Ignorance attractor explorer: a bilingual application (Chinese and English) with seven modules, a phase ruler for the preference precision, and light and dark themes; it installs from the browser and runs offline, and a Windows program is attached to the release (`desktop/`). It covers the four further trades of the universality tests (asymmetric, probit and Gaussian hosts, posted-price allowance sale) beside the host of the Letter, places all five on the universal phase diagram with a table of their normal-form parameters, and its check reproduces Table S3 and Sec. S6. Python code, data and figures are those of 1.4.0.
 - 1.4.0: figures redrawn: `make_figures.py` sets all text with LaTeX in Computer Modern, the typeface of the Letter, draws simulations as symbols and theory as lines with one colour per kind of buyer, and gives font subsets fixed names so that reruns stay byte-identical; Fig. 1(a) is a TikZ drawing (`figures_src/`), and `brain.py` is removed. Interactive explorer added (`docs/`, `web/`). Data and simulations are unchanged.
 - 1.3.2: stored data replaced by the output of a complete rerun of `reproduce_all.sh` (bit-identical except for the earlier separately recomputed lambda = 1.4 entries, which change within sampling error and change no quoted number); figure PDFs without time stamps; corrected standard errors of the learning exponents (`exp_universal.fit_nu`; the slopes are unchanged, Table S3 and Fig. 3(b) updated, `python3 exp_universal.py refit` recomputes them from the stored data); Fig. 2(b) arrows drawn from the computed gains; failures of background jobs now stop `reproduce_all.sh`, which also runs `exp_phase.py`; stale cross-references in comments corrected.

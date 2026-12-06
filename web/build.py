@@ -8,13 +8,14 @@ import pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
 DOCS = HERE.parent / 'docs'
-VERSION = '1.5.0'
+VERSION = '1.6.0'
 
 
 def main():
     page = (HERE / 'src/app.html').read_text(encoding='utf-8')
     page = page.replace('/*MODEL*/', (HERE / 'src/model.js').read_text(encoding='utf-8'))
     page = page.replace('/*CLIMATE*/', (HERE / 'src/climate.json').read_text(encoding='utf-8').strip())
+    page = page.replace('/*CONTEXT*/', (HERE / 'src/context.json').read_text(encoding='utf-8').strip())
     (DOCS / 'index.html').write_text(page, encoding='utf-8')
     manifest = {
         'name': 'Ignorance attractor explorer', 'short_name': 'AIF explorer',

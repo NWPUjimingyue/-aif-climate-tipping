@@ -295,4 +295,111 @@ function survivalInformed(M, N, b) {     // k acceptances ~ Bin(N, pmax of the t
   }
   return tot;
 }
-if (typeof module !== 'undefined') module.exports = { sig, infoL, infoRel, Phi, PhiInv, logitPhi, makeModel, makeTrade, asymHost, probitHost, gaussHost, allowanceSale, Kof, Lam, Ka, nuOf, objective, makePolicy, simulate, survival, survivalInformed, mulberry32 };
+
+// ---------------------------------------------------------------- recorded trades and the normal form
+// One recorded trade of a single buyer: offers x_t and responses a_t of a host of type th.
+function recordTrade(M, pol, o) {
+  const rng = mulberry32(o.seed >>> 0), N = o.N, th = o.th ?? (rng() < 0.5 ? 1 : -1);
+  let l = M.lc + (o.dl0 ?? 0.05) * (rng() < 0.5 ? 1 : -1);
+  const x = new Float64Array(N + 1), a = new Float64Array(N);
+  for (let t = 0; t <= N; t++) {
+    const y = pol(l, rng); x[t] = M.xc + y + (o.noise ? o.noise * gauss(rng) : 0);
+    if (t === N) break;
+    const [up, um] = M.u(y), acc = rng() < sig(th > 0 ? up : um) ? 1 : 0;
+    a[t] = acc; if (Math.abs(l) < 60) l += M.inc(y, acc);
+  }
+  return { x, a, th };
+}
+// Least-squares fit of the universal map, Eq. (6) of the Letter, written for the offers,
+//   x_{t+1} - x_t = K (a_t - p_c)(x_t - x_c) + e_t ,
+// to transitions (x_t, a_t, x_{t+1}) taken within each series. For a fixed x_c the model is
+// linear in K and K p_c, so the residual sum of squares is profiled over x_c.
+function mapAt(T, idx, c, s2) {
+  // weighted least squares of dx = K a y - K p y with weights 1/(y^2 + s^2): relative errors for
+  // deviations above the scale s of the noise, absolute errors below it
+  // the variance of a step grows with the deviation, v_t = tau^2 (y_t^2 + s^2); tau^2 is profiled out,
+  // so the objective is n ln(weighted RSS / n) + sum ln(y_t^2 + s^2)
+  let S11 = 0, S12 = 0, S22 = 0, T1 = 0, T2 = 0, Wdd = 0, lv = 0, n = 0;
+  for (const i of idx) {
+    const y = T.x[i] - c, a = T.a[i], d = T.d[i], v = y * y + s2, w = 1 / v, ay = a * y;
+    S11 += w * ay * ay; S12 += w * ay * y; S22 += w * y * y; T1 += w * ay * d; T2 += w * y * d; Wdd += w * d * d; lv += Math.log(v); n++;
+  }
+  const det = S11 * S22 - S12 * S12;
+  let b1 = 0, b2 = 0;
+  if (det > 1e-12 * S11 * S22) { b1 = (T1 * S22 - T2 * S12) / det; b2 = (S11 * T2 - S12 * T1) / det; }
+  const wr = Math.max(1e-16 * Wdd, Wdd - b1 * T1 - b2 * T2);   // floor: rounding of the offers
+  return { rss: n * Math.log(wr / n) + lv, K: b1, Kp: -b2 };
+}
+function profileXc(T, idx, lo, hi, s2, hint) {
+  const n = 200, vals = new Float64Array(n + 1);
+  for (let i = 0; i <= n; i++) vals[i] = mapAt(T, idx, lo + (hi - lo) * i / n, s2).rss;
+  // golden-section refinement around the three lowest local minima of the grid
+  const mins = [];
+  for (let i = 0; i <= n; i++) if ((i === 0 || vals[i] <= vals[i - 1]) && (i === n || vals[i] <= vals[i + 1])) mins.push(i);
+  mins.sort((u, w) => vals[u] - vals[w]);
+  const gr = (Math.sqrt(5) - 1) / 2; let best = null;
+  const starts = mins.slice(0, 3).map(bi => [lo + (hi - lo) * Math.max(0, bi - 1) / n, lo + (hi - lo) * Math.min(n, bi + 1) / n, bi === 0 || bi === n]);
+  if (hint) starts.push([hint[0] - hint[1], hint[0] + hint[1], false]);   // a narrow window around a known estimate
+  for (let [a, b, edge] of starts) {
+    for (let k = 0; k < 60; k++) { const c1 = b - gr * (b - a), c2 = a + gr * (b - a); if (mapAt(T, idx, c1, s2).rss < mapAt(T, idx, c2, s2).rss) b = c2; else a = c1; }
+    const c = 0.5 * (a + b), r = mapAt(T, idx, c, s2);
+    if (!best || r.rss < best.rss) best = { xc: c, K: r.K, pc: r.K !== 0 ? r.Kp / r.K : NaN, rss: r.rss, edge };
+  }
+  if (hint) { const r = mapAt(T, idx, hint[0], s2); if (r.rss < best.rss) best = { xc: hint[0], K: r.K, pc: r.K !== 0 ? r.Kp / r.K : NaN, rss: r.rss, edge: false }; }
+  return best;
+}
+// the noise scale s of the offers is profiled over a logarithmic grid unless it is given
+function profileAll(T, idx, lo, hi, span, scale) {
+  if (scale != null) { const s2 = scale * scale; return Object.assign(profileXc(T, idx, lo, hi, s2), { s2 }); }
+  let best = null;
+  for (let k = 0; k <= 12; k++) {
+    const sc = span * Math.pow(10, -6 + 5.5 * k / 12), s2 = sc * sc, r = profileXc(T, idx, lo, hi, s2);
+    if (!best || r.rss < best.rss) best = Object.assign(r, { s2 });
+  }
+  return best;
+}
+// series: array of { x: [...], a: [...] } with a_t in [0, 1]; a_t refers to the offer x_t.
+function mapTransitions(series) {
+  const X = [], A = [], D = [];
+  for (const s of series) for (let t = 0; t + 1 < s.x.length && t < s.a.length; t++) {
+    const x0 = +s.x[t], x1 = +s.x[t + 1], a = +s.a[t];
+    if (isFinite(x0) && isFinite(x1) && isFinite(a)) { X.push(x0); A.push(a); D.push(x1 - x0); }
+  }
+  return { x: Float64Array.from(X), a: Float64Array.from(A), d: Float64Array.from(D), n: X.length };
+}
+function fitMap(series, o = {}) {
+  const T = mapTransitions(series), n = T.n;
+  if (n < 6) return { ok: false, err: 'at least six transitions are needed', n };
+  let lo = Infinity, hi = -Infinity; for (const v of T.x) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const span = Math.max(hi - lo, 1e-9 * Math.max(1, Math.abs(hi))), L = o.lo ?? lo - 3 * span, H = o.hi ?? hi + 3 * span;
+  const all = Array.from({ length: n }, (_, i) => i);
+  const f = profileAll(T, all, L, H, span, o.scale), s2 = f.s2, sc = Math.sqrt(s2);
+  let abar = 0; for (const v of T.a) abar += v; abar /= n;
+  const lam = (K, p) => (p > 0 && p < 1 && isFinite(K)) ? Lam(K, p) : NaN;
+  const out = { ok: true, n, xc: f.xc, K: f.K, pc: f.pc, abar, rss: f.rss, edge: f.edge, lo: L, hi: H };
+  out.U1 = 1 + f.K * (1 - f.pc); out.U0 = 1 - f.K * f.pc; out.Lam = lam(f.K, f.pc);
+  out.nu = isFinite(out.Lam) && out.Lam < 0 && f.K > 0 ? nuOf(f.K, f.pc) : NaN;
+  out.scale = sc;
+  const rng = mulberry32((o.seed ?? 7) >>> 0), B = o.boot ?? 300, P = o.perm ?? 300, q = (arr, v) => { const s = arr.filter(isFinite).sort((u, w) => u - w); return s.length ? s[Math.min(s.length - 1, Math.max(0, Math.floor(v * s.length)))] : NaN; };
+  // pairs bootstrap over transitions; resamples search x_c within one data span of the estimate
+  const wl = Math.max(L, f.xc - span), wh = Math.min(H, f.xc + span), hint = [f.xc, 0.02 * span + 10 * Math.sqrt(s2)];
+  const bK = [], bP = [], bL = [], bX = [];
+  for (let b = 0; b < B; b++) {
+    const idx = new Array(n); for (let i = 0; i < n; i++) idx[i] = Math.floor(rng() * n);
+    const g = profileXc(T, idx, wl, wh, s2, hint); bK.push(g.K); bP.push(g.pc); bL.push(lam(g.K, g.pc)); bX.push(g.xc);
+  }
+  const lev = o.level ?? 0.9, a2 = (1 - lev) / 2;
+  out.ci = { K: [q(bK, a2), q(bK, 1 - a2)], pc: [q(bP, a2), q(bP, 1 - a2)], Lam: [q(bL, a2), q(bL, 1 - a2)], xc: [q(bX, a2), q(bX, 1 - a2)] };
+  out.pLamNeg = bL.filter(isFinite).length ? bL.filter(v => v < 0).length / bL.filter(isFinite).length : NaN;
+  // permutation test: does the response steer the next offer? Shuffle a_t, keep offers and steps.
+  let ge = 0; const Ap = Float64Array.from(T.a);
+  for (let k = 0; k < P; k++) {
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)), tmp = Ap[i]; Ap[i] = Ap[j]; Ap[j] = tmp; }
+    const g = profileXc({ x: T.x, a: Ap, d: T.d }, all, L, H, s2); if (g.rss <= f.rss) ge++;
+  }
+  out.pPerm = (ge + 1) / (P + 1);
+  out.phase = !(out.pPerm < 0.05) ? 'none' : !isFinite(out.Lam) ? 'undef' : out.Lam < 0 ? 'attractor' : 'learning';
+  out.T = T;
+  return out;
+}
+if (typeof module !== 'undefined') module.exports = { recordTrade, fitMap, mapTransitions, sig, infoL, infoRel, Phi, PhiInv, logitPhi, makeModel, makeTrade, asymHost, probitHost, gaussHost, allowanceSale, Kof, Lam, Ka, nuOf, objective, makePolicy, simulate, survival, survivalInformed, mulberry32 };
